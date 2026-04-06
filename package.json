@@ -1,0 +1,10 @@
+{
+  "name": "cruise-2026",
+  "private": true,
+  "scripts": {
+    "start": "serve . -l ${PORT:-8080}"
+  },
+  "dependencies": {
+    "serve": "^14.2.4"
+  }
+}
