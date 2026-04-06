@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>MSC World Europa — Calm Cards Cruise Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --font: 'Nunito', sans-serif;
+  --body: 'Nunito Sans', sans-serif;
+  --day-color: #1a6fa8;
+  --blue: #1a6fa8;
+  --orange: #e07b1a;
+  --teal: #0f8a78;
+  --amber: #c59500;
+  --pink: #c63680;
+  --purple: #7042b2;
+  --sea: #0075a2;
+  --gray: #555;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--body);
+  background: #f5f3ef;
+  color: #1a1a1a;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Day Dots Nav */
+.day-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px 10px;
+  background: white;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.day-dots .dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  flex-shrink: 0;
+}
+.day-dots .dot.active {
+  border-color: #333;
+  transform: scale(1.25);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.day-dots .dot:hover { transform: scale(1.1); }
+.day-dots .dot::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-family: var(--font);
+  font-weight: 700;
+  color: #999;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.day-dots .dot.active::after { opacity: 1; color: #333; }
+
+.day-label-bar {
+  text-align: center;
+  padding: 6px 0 2px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--day-color);
+  letter-spacing: 0.02em;
+  background: white;
+}
+
+/* Card Container */
+.card-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 60px;
+  position: relative;
+  min-height: 68vh;
+}
+
+/* Nav Arrows */
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.07);
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 22px;
+  cursor: pointer;
+  color: #555;
+  transition: all 0.2s;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-arrow:hover { background: rgba(0,0,0,0.14); color: #222; }
+.nav-arrow:active { transform: translateY(-50%) scale(0.92); }
+.nav-arrow.prev { left: 8px; }
+.nav-arrow.next { right: 8px; }
+
+/* Cards */
+.day-cards { display: none; }
+.day-cards.active-day { display: block; }
+
+.card {
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+  background: white;
+  border-radius: 24px;
+  padding: 32px 28px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+  text-align: center;
+  display: none;
+  border-top: 6px solid var(--day-color, #1a6fa8);
+  animation: cardIn 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.card.active { display: block; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-emoji { font-size: 48px; margin-bottom: 12px; line-height: 1.2; }
+.card-time {
+  font-family: var(--font);
+  font-weight: 900;
+  font-size: 13px;
+  color: var(--day-color);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 4px;
+}
+.card h2 { font-family: var(--font); font-size: 24px; font-weight: 900; margin-bottom: 8px; color: #1a1a1a; }
+.card h3 { font-family: var(--font); font-size: 20px; font-weight: 800; margin-bottom: 10px; color: #1a1a1a; }
+.card-date { font-size: 14px; color: #888; margin-bottom: 14px; }
+.card-tip {
+  font-size: 15px;
+  color: #444;
+  line-height: 1.65;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.card-weather {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 14px 0 8px;
+  color: #555;
+}
+.card-outfit {
+  font-size: 13px;
+  color: #6a5a00;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #fffde7;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+.card-badge {
+  display: inline-block;
+  background: var(--teal);
+  color: white;
+  border-radius: 20px;
+  padding: 5px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: var(--font);
+  margin-top: 14px;
+  letter-spacing: 0.02em;
+}
+.card-reassure {
+  font-size: 15px;
+  color: #777;
+  margin-top: 16px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* Card Variants */
+.card.day-intro { border-top-width: 8px; }
+.card.nap {
+  background: linear-gradient(145deg, #e8f5e9, #f1f8e9);
+  border-top-color: #2e7d32;
+}
+.card.must-know {
+  background: linear-gradient(145deg, #fff8e1, #fffde7);
+  border-top-color: #f9a825;
+}
+.card.must-know .must-know-list {
+  text-align: left;
+  max-width: 390px;
+  margin: 0 auto;
+  padding-left: 4px;
+}
+.card.must-know .must-know-list li {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  line-height: 1.45;
+  padding-left: 6px;
+  color: #333;
+}
+.card.alert-card {
+  background: linear-gradient(145deg, #fff3cd, #fff8e1);
+  border-top-color: #e09b00;
+}
+.card.evening-card {
+  background: linear-gradient(145deg, #e8eaf6, #ede7f6);
+  border-top-color: #3949ab;
+}
+.card.backup {
+  background: linear-gradient(145deg, #f3e5f5, #fce4ec);
+  border-top-color: #7042b2;
+}
+.card.backup ul {
+  text-align: left;
+  max-width: 390px;
+  margin: 0 auto 12px;
+  padding-left: 22px;
+}
+.card.backup li {
+  font-size: 14px;
+  margin-bottom: 8px;
+  line-height: 1.45;
+  color: #444;
+}
+.card.decision {
+  background: linear-gradient(145deg, #fce4ec, #f8bbd0);
+  border-top-color: #c63680;
+}
+.decision-options {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.decision-btn {
+  flex: 1;
+  padding: 18px 14px;
+  border-radius: 16px;
+  border: 2px solid rgba(0,0,0,0.08);
+  background: white;
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 15px;
+  transition: transform 0.15s, box-shadow 0.15s;
+  color: #1a1a1a;
+}
+.decision-btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+}
+.decision-btn:active { transform: scale(0.98); }
+.decision-btn small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #666;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+/* Branch cards hidden by default */
+.branch-card { display: none !important; }
+.branch-card.active { display: block !important; }
+
+/* Card Dots */
+.card-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+.card-dots .cdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ddd;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+.card-dots .cdot.active {
+  background: var(--day-color);
+  width: 24px;
+  border-radius: 4px;
+}
+.card-dots .cdot:hover { background: #bbb; }
+.card-dots .cdot.active:hover { background: var(--day-color); }
+
+/* Bottom Nav */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  background: white;
+  border-top: 1px solid #eee;
+  padding: 8px 0 10px;
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+}
+.bottom-nav button {
+  border: none;
+  background: none;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  color: #999;
+  cursor: pointer;
+  padding: 4px 12px;
+  transition: color 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.bottom-nav button .bn-icon { font-size: 18px; }
+.bottom-nav button.active { color: var(--blue); }
+.bottom-nav button:hover { color: #333; }
+
+/* Main Sections */
+.main-section { display: none; }
+.main-section.active { display: flex; flex-direction: column; flex: 1; }
+
+/* Checklist cards */
+.card label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  font-size: 14px;
+  margin-bottom: 10px;
+  line-height: 1.45;
+  color: #333;
+  cursor: pointer;
+}
+.card label input[type="checkbox"] {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--day-color);
+  flex-shrink: 0;
+}
+
+/* Quick ref table */
+.ref-table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.ref-table th {
+  background: var(--day-color);
+  color: white;
+  padding: 6px 8px;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 800;
+}
+.ref-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: top;
+  font-size: 11.5px;
+}
+.ref-table tr:last-child td { border-bottom: none; }
+
+/* Print */
+@media print {
+  .day-dots, .nav-arrow, .card-dots, .bottom-nav, .day-label-bar { display: none !important; }
+  .main-section { display: block !important; }
+  .day-cards { display: block !important; }
+  .card {
+    display: block !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-bottom: 16px;
+    box-shadow: none;
+    border: 1px solid #ddd;
+    animation: none !important;
+  }
+  .branch-card { display: block !important; }
+  .card-container { display: block; padding: 0; min-height: auto; }
+  body { background: white; }
+  @page { margin: 1.5cm; size: A4; }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .card-container { padding: 16px 48px; }
+  .card { padding: 26px 20px; border-radius: 20px; }
+  .card h2 { font-size: 20px; }
+  .card h3 { font-size: 18px; }
+  .card-emoji { font-size: 40px; }
+  .nav-arrow { width: 36px; height: 36px; font-size: 18px; }
+  .nav-arrow.prev { left: 4px; }
+  .nav-arrow.next { right: 4px; }
+  .day-dots { gap: 8px; padding: 12px 8px 8px; }
+  .day-dots .dot { width: 28px; height: 28px; }
+  .decision-options { flex-direction: column; }
+}
+.home-link {
+  display: inline-block;
+  padding: 8px 16px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 13px;
+  color: #1a6fa8;
+  text-decoration: none;
+  background: #f0f4f8;
+  border-radius: 6px;
+  margin: 10px 10px 0;
+}
+.home-link:hover { background: #dce6f0; }
+@media print { .home-link { display: none !important; } }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="home-link">← Back to Guide Menu</a>
+
+<!-- DAY DOTS NAV -->
+<nav class="day-dots">
+  <button class="dot active" data-day="0" data-label="Board" style="background:#1a6fa8" title="Day 0 — Barcelona" onclick="selectDay(0)"></button>
+  <button class="dot" data-day="1" data-label="Marseille" style="background:#e07b1a" title="Day 1 — Marseille" onclick="selectDay(1)"></button>
+  <button class="dot" data-day="2" data-label="Genoa" style="background:#0f8a78" title="Day 2 — Genoa" onclick="selectDay(2)"></button>
+  <button class="dot" data-day="3" data-label="Naples" style="background:#c59500" title="Day 3 — Naples" onclick="selectDay(3)"></button>
+  <button class="dot" data-day="4" data-label="Sicily" style="background:#c63680" title="Day 4 — Taormina/Messina" onclick="selectDay(4)"></button>
+  <button class="dot" data-day="5" data-label="Valletta" style="background:#7042b2" title="Day 5 — Valletta" onclick="selectDay(5)"></button>
+  <button class="dot" data-day="6" data-label="Sea" style="background:#0075a2" title="Day 6 — Sea Day" onclick="selectDay(6)"></button>
+  <button class="dot" data-day="7" data-label="Home" style="background:#555" title="Day 7 — Disembark" onclick="selectDay(7)"></button>
+</nav>
+<div class="day-label-bar" id="dayLabelBar">Day 0 — Barcelona: Embarkation</div>
+
+<!-- DAYS SECTION -->
+<div class="main-section active" id="section-days">
+  <div class="card-container">
+    <button class="nav-arrow prev" onclick="prevCard()">&#8249;</button>
+
+    <!-- DAY 0 — BARCELONA -->
+    <div class="day-cards active-day" data-day="0">
+      <div class="card day-intro active" data-index="0">
+        <div class="card-emoji">🛳️</div>
+        <div class="card-time">Day 0</div>
+        <h2>Barcelona: Embarkation</h2>
+        <p class="card-date">Friday, April 24, 2026</p>
+        <div class="card-weather">
+          <span>🌅 50-52°F</span> · <span>☀️ 62-66°F</span> · <span>🌙 52-55°F</span>
+        </div>
+        <div class="card-outfit">
+          👗 Jacket for morning + sail-away · Walking shoes · Smart casual for dinner
+        </div>
+      </div>
+
+      <div class="card must-know" data-index="1">
+        <div class="card-emoji">⚡</div>
+        <h3>3 Things to Know Today</h3>
+        <ol class="must-know-list">
+          <li>Board from 2 PM at Terminal F — have passports + health forms ready</li>
+          <li>Open MSC app at 3:30 PM → book theater, restaurants, Doremiland, spa — slots fill FAST</li>
+          <li>Jacket for sail-away deck — it's 52°F and breezy!</li>
+        </ol>
+      </div>
+
+      <div class="card activity" data-index="2">
+        <div class="card-time">9:00 AM</div>
+        <div class="card-emoji">🏨</div>
+        <h3>Check out + grab breakfast</h3>
+        <p class="card-tip">Pack toddler snacks for the morning. Grab a cafe breakfast before heading to port.</p>
+      </div>
+
+      <div class="card activity" data-index="3">
+        <div class="card-time">10:30 AM</div>
+        <div class="card-emoji">🚖</div>
+        <h3>Taxi to port</h3>
+        <p class="card-tip">~€15-25 from city center, 15-20 min. Stroller folds in trunk. No car seat required in Spanish taxis.</p>
+      </div>
+
+      <div class="card activity" data-index="4">
+        <div class="card-time">11:00 AM</div>
+        <div class="card-emoji">🏃</div>
+        <h3>Maremaegnum — let toddler run!</h3>
+        <p class="card-tip">Mall near port with open plaza. Let him burn energy before boarding. Grab a coffee.</p>
+      </div>
+
+      <div class="card nap" data-index="5">
+        <div class="card-time">12:30 PM</div>
+        <div class="card-emoji">😴</div>
+        <h3>Stroller Nap Time</h3>
+        <p class="card-tip">3 hours active (9-12) → nap! Walk him in stroller while you grab lunch near the port.</p>
+      </div>
+
+      <div class="card activity" data-index="6">
+        <div class="card-time">2:00 PM</div>
+        <div class="card-emoji">✅</div>
+        <h3>Board the ship!</h3>
+        <p class="card-tip">Barcelona Terminal F. Check-in slots 10 AM-2 PM. Stroller goes right through security. You're on vacation!</p>
+      </div>
+
+      <div class="card alert-card" data-index="7">
+        <div class="card-emoji">👶</div>
+        <h3>Request FREE Chicco gear</h3>
+        <p class="card-tip">At reception: FREE crib, FREE bottle warmer, FREE backup stroller if yours breaks. Chicco partnership — just ask!</p>
+      </div>
+
+      <div class="card alert-card" data-index="8">
+        <div class="card-time">3:30 PM</div>
+        <div class="card-emoji">📱</div>
+        <h3>BOOK on MSC App — Critical!</h3>
+        <p class="card-tip">Open app → book: (1) Restaurant each evening, (2) Theater shows each night, (3) Doremiland registration, (4) Spa treatments. Popular slots fill FAST!</p>
+      </div>
+
+      <div class="card activity" data-index="9">
+        <div class="card-time">6:00 PM</div>
+        <div class="card-emoji">⛵</div>
+        <h3>Sail-away + Palm Tree Light Show</h3>
+        <p class="card-tip">Barcelona skyline from the deck! Then Palm Tree Light Show on Promenade Deck 8 aft — beautiful for kids. Grab a blanket.</p>
+      </div>
+
+      <div class="card evening-card" data-index="10">
+        <div class="card-time">7:30 / 9:00 / 10:30 PM</div>
+        <div class="card-emoji">🎭</div>
+        <h3>World Theatre Show</h3>
+        <p class="card-tip">Book via app. FREE. Pick 9 PM show after toddler bedtime. Arrive 15 min early. ~45-55 min. Absolutely worth it.</p>
+        <div class="card-badge">FREE · No dress code</div>
+      </div>
+
+      <div class="card evening-card" data-index="11">
+        <div class="card-time">8:30 PM</div>
+        <div class="card-emoji">🌙</div>
+        <h3>Toddler bedtime → your evening</h3>
+        <p class="card-tip">One parent stays with sleeping toddler, one enjoys evening. Luna Park Arena for party vibes, or Masters of the Sea pub for quiet drinks.</p>
+      </div>
+
+      <div class="card backup" data-index="12">
+        <div class="card-emoji">💜</div>
+        <h3>Feeling Overwhelmed?</h3>
+        <ul>
+          <li>Skip sail-away — room service + unpack instead</li>
+          <li>Skip theater — Panorama Lounge is quieter, no booking</li>
+          <li>In-cabin movies if toddler won't sleep</li>
+          <li>Botanic Pool (Deck 19, heated indoor) for a quiet swim</li>
+        </ul>
+        <p class="card-reassure">It's okay. You're on vacation. Do what feels right.</p>
+      </div>
+    </div>
+
+    <!-- DAY 1 — MARSEILLE -->
+    <div class="day-cards" data-day="1">
+      <div class="card day-intro active" data-index="0">
+        <div class="card-emoji">🇫🇷</div>
+        <div class="card-time">Day 1</div>
+        <h2>Marseille, France</h2>
+        <p class="card-date">Saturday, April 25, 2026 · In Port: 7:00 AM - 6:00 PM</p>
+        <div class="card-weather">
+          <span>🌬️ 47-52°F 🧥</span> · <span>⛅ 60-65°F</span> · <span>🌙 55-58°F</span>
+        </div>
+        <div class="card-outfit">
+          👗 Jacket REQUIRED for morning · Scarf + warm layer · Walking shoes · Toddler: puffer jacket + hat
+        </div>
+      </div>
+
+      <div class="card must-know" data-index="1">
+        <div class="card-emoji">⚡</div>
+        <h3>3 Things to Know Today</h3>
+        <ol class="must-know-list">
+          <li>FREE MSC shuttle every 20 min to Old Port — or taxi €12-18</li>
+          <li>Jacket required! Mornings are COLD (47°F)</li>
+          <li>Carousel at Old Port — toddler will love it (€2-4)</li>
+        </ol>
+      </div>
+
+      <div class="card alert-card" data-index="2">
+        <div class="card-emoji">🚌</div>
+        <h3>Getting to Old Port</h3>
+        <p class="card-tip">FREE MSC shuttle bus every 20 min (9 AM-5 PM, 15-20 min ride). Or taxi €12-18 (10 min, more direct). Stroller folds in trunk. No car seat required.</p>
+      </div>
+
+      <div class="card activity" data-index="3">
+        <div class="card-time">8:30 AM</div>
+        <div class="card-emoji">🚖</div>
+        <h3>Taxi to Old Port (Vieux-Port)</h3>
+        <p class="card-tip">~10 min drive, €12-18. Say "Vieux-Port, s'il vous plait." All sedans hold a folded stroller.</p>
+      </div>
+
+      <div class="card activity" data-index="4">
+        <div class="card-time">9:00 AM</div>
+        <div class="card-emoji">🎠</div>
+        <h3>Old Port walk + Carousel!</h3>
+        <p class="card-tip">Flat, stroller-friendly promenade. Carousel at Quai du Port (€2-4). Let toddler run on the open plaza near the ferries.</p>
+      </div>
+
+      <div class="card activity" data-index="5">
+        <div class="card-time">10:00 AM</div>
+        <div class="card-emoji">☕</div>
+        <h3>Cafe stop — warm drinks + croissant</h3>
+        <p class="card-tip">Plenty of cafes along Quai de Rive Neuve. It's chilly! Hot chocolate for you, croissant for toddler = win.</p>
+      </div>
+
+      <div class="card nap" data-index="6">
+        <div class="card-time">1:00 PM</div>
+        <div class="card-emoji">😴</div>
+        <h3>Stroller Nap Time</h3>
+        <p class="card-tip">3 hrs active (9-12) → nap! Walk him in stroller or taxi back. "Terminal Croisieres Marseille" for the driver.</p>
+      </div>
+
+      <div class="card activity" data-index="7">
+        <div class="card-time">2:00 PM</div>
+        <div class="card-emoji">🏊</div>
+        <h3>Back onboard — pool + chill</h3>
+        <p class="card-tip">Botanic Pool (heated indoor, Deck 19) or cabin nap continuation. Good wind-down time.</p>
+      </div>
+
+      <div class="card evening-card" data-index="8">
+        <div class="card-time">6:00 PM</div>
+        <div class="card-emoji">🌴</div>
+        <h3>Palm Tree Light Show</h3>
+        <p class="card-tip">Promenade Deck 8 aft. Catch it before dinner — toddler approved! No booking needed.</p>
+        <div class="card-badge">FREE</div>
+      </div>
+
+      <div class="card evening-card" data-index="9">
+        <div class="card-time">7:30 / 9:00 / 10:30 PM</div>
+        <div class="card-emoji">🎭</div>
+        <h3>World Theatre Show</h3>
+        <p class="card-tip">Book via app the night before. One parent does 9 PM show, other does toddler bedtime. Swap for 10:30 PM.</p>
+        <div class="card-badge">FREE · Book tonight for tomorrow!</div>
+      </div>
+
+      <div class="card backup" data-index="10">
+        <div class="card-emoji">💜</div>
+        <h3>Feeling Overwhelmed?</h3>
+        <ul>
+          <li>Too cold? Skip port entirely — peaceful ship day</li>
+          <li>Instead of Old Port: MuCEM museum (indoor, stroller friendly, 5 min from port)</li>
+          <li>Long taxi line? Use FREE shuttle — fold stroller at bus steps</li>
+          <li>Too tired? Panorama Lounge aft Deck 6/7 — relaxed, no booking</li>
+        </ul>
+        <p class="card-reassure">The ship is warm and beautiful. Staying onboard is a great day too.</p>
+      </div>
+    </div>
+
+    <!-- DAY 2 — GENOA -->
+    <div class="day-cards" data-day="2">
+      <div class="card day-intro active" data-index="0">
+        <div class="card-emoji">🇮🇹</div>
+        <div class="card-time">Day 2</div>
+        <h2>Genoa, Italy</h2>
+        <p class="card-date">Sunday, April 26, 2026 · In Port: 8:00 AM - 4:00 PM</p>
+        <div class="card-weather">
+          <span>🌬️ 50-54°F 🧥</span> · <span>🌤️ 59-64°F</span> · <span>🌙 Ship</span>
+        </div>
+        <div class="card-outfit">
+          👗 Jacket for morning · Light layer (remove by noon) · Walking shoes (cobblestones) · Toddler: warm fleece
+        </div>
+      </div>
+
+      <div class="card must-know" data-index="1">
+        <div class="card-emoji">⚡</div>
+        <h3>3 Things to Know Today</h3>
+        <ol class="must-know-list">
+          <li>Easiest port! Aquarium is 10-min flat walk from ship</li>
+          <li>Under 3 = FREE at aquarium (adults ~€25, 3+ ~€17)</li>
+          <li>Back onboard by 3:30 PM — short port day</li>
+        </ol>
+      </div>
+
+      <div class="card activity" data-index="2">
+        <div class="card-time">9:00 AM</div>
+        <div class="card-emoji">🚶</div>
+        <h3>Walk to Aquarium</h3>
+        <p class="card-tip">~10 min flat walk from Terminal Ponte dei Mille. Follow the Porto Antico waterfront. Fully paved and stroller-perfect.</p>
+      </div>
+
+      <div class="card activity" data-index="3">
+        <div class="card-time">9:30 AM</div>
+        <div class="card-emoji">🦈</div>
+        <h3>Acquario di Genova!</h3>
+        <p class="card-tip">One of Europe's largest! Fish, sharks, dolphins, penguins. Toddler favorites: touch pool + penguins. Strollers allowed throughout. Plan 1.5-2 hrs.</p>
+      </div>
+
+      <div class="card activity" data-index="4">
+        <div class="card-time">11:30 AM</div>
+        <div class="card-emoji">🍕</div>
+        <h3>Lunch: focaccia Genovese</h3>
+        <p class="card-tip">Cafes and pizzerias within 5 min of aquarium. Try focaccia Genovese — local specialty! Stroller-friendly outdoor seating.</p>
+      </div>
+
+      <div class="card activity" data-index="5">
+        <div class="card-time">12:30 PM</div>
+        <div class="card-emoji">🌊</div>
+        <h3>Porto Antico waterfront stroll</h3>
+        <p class="card-tip">Flat promenade, sea views, small carousel nearby. Let toddler run and burn energy for 30 min before nap.</p>
+      </div>
+
+      <div class="card nap" data-index="6">
+        <div class="card-time">1:00 PM</div>
+        <div class="card-emoji">😴</div>
+        <h3>Stroller Nap — walk back to ship</h3>
+        <p class="card-tip">Push stroller back along the flat waterfront (10 min to ship). Or grab a cafe seat while toddler naps in stroller.</p>
+      </div>
+
+      <div class="card evening-card" data-index="7">
+        <div class="card-emoji">🥂</div>
+        <h3>Possible Gala Night #1</h3>
+        <p class="card-tip">Check Daily Programme! If Gala: start getting ready at 5:30 PM. Toddler fed by 5 PM. Dinner at 6:30 → Show at 9 PM.</p>
+        <div class="card-badge">Check app for dress code</div>
+      </div>
+
+      <div class="card evening-card" data-index="8">
+        <div class="card-time">7:30 / 9:00 / 10:30 PM</div>
+        <div class="card-emoji">🎭</div>
+        <h3>World Theatre Show</h3>
+        <p class="card-tip">Book via app. If Gala Night, the 9 PM show pairs beautifully with a Gala dinner first.</p>
+        <div class="card-badge">FREE · Book night before</div>
+      </div>
+
+      <div class="card backup" data-index="9">
+        <div class="card-emoji">💜</div>
+        <h3>Feeling Overwhelmed?</h3>
+        <ul>
+          <li>Skip aquarium — just walk Old Port + focaccia cafe, back by 11:30</li>
+          <li>Rainy? Aquarium is 100% indoor — actually perfect!</li>
+          <li>Gala Night too much? Eat at buffet (no dress code) + casual lounge</li>
+          <li>Portofino is 30 km away — too complex with toddler. Save for next trip!</li>
+        </ul>
+        <p class="card-reassure">This is the easiest port. You've got this.</p>
+      </div>
+    </div>
+
+    <!-- DAY 3 — NAPLES -->
+    <div class="day-cards" data-day="3">
+      <div class="card day-intro active" data-index="0">
+        <div class="card-emoji">🍕</div>
+        <div class="card-time">Day 3</div>
+        <h2>Naples, Italy</h2>
+        <p class="card-date">Monday, April 27, 2026 · In Port: 1:00 PM - 8:00 PM</p>
+        <div class="card-weather">
+          <span>🛳️ Ship morning</span> · <span>🌤️ 63-68°F</span> · <span>🌙 58-62°F</span>
+        </div>
+        <div class="card-outfit">
+          👗 Morning: swimsuit for ship · Afternoon: light jacket for shore · Walking shoes (uneven streets) · Warmest port!
+        </div>
+      </div>
+
+      <div class="card must-know" data-index="1">
+        <div class="card-emoji">⚡</div>
+        <h3>3 Things to Know Today</h3>
+        <ol class="must-know-list">
+          <li>NAP FIRST on ship (1-2:30 PM) — then go ashore refreshed</li>
+          <li>Use FreeNow app for taxis — insist on meter, white taxis only</li>
+          <li>Back on ship by 7:30 PM — it sails at 8:00!</li>
+        </ol>
+      </div>
+
+      <div class="card activity" data-index="2">
+        <div class="card-time">8:00 AM</div>
+        <div class="card-emoji">🏊</div>
+        <h3>Aquapark morning!</h3>
+        <p class="card-tip">Deck 19 water slides open early. Great 3-hr activity window! Wear swimsuit + sunscreen.</p>
+      </div>
+
+      <div class="card activity" data-index="3">
+        <div class="card-time">10:00 AM</div>
+        <div class="card-emoji">🎮</div>
+        <h3>Doremiland / Mini Club LEGO</h3>
+        <p class="card-tip">Deck 19/20. Drop-in play with Chicco toys. Your 3.5yo qualifies for Mini Club LEGO (ages 3-11). Parents rest nearby.</p>
+      </div>
+
+      <div class="card nap" data-index="4">
+        <div class="card-time">1:00 PM</div>
+        <div class="card-emoji">😴</div>
+        <h3>NAP on Ship — Don't Go Ashore Yet!</h3>
+        <p class="card-tip">Let toddler nap in cabin 1-2:30 PM. Ship is quiet during port arrival — perfect nap time. One parent rests too.</p>
+      </div>
+
+      <div class="card alert-card" data-index="5">
+        <div class="card-emoji">⚠️</div>
+        <h3>Naples Taxi Safety</h3>
+        <p class="card-tip">Use FreeNow app (shows fare upfront). Official white taxis only. Insist on meter. Avoid anyone offering rides at port. ~€10-15 to Lungomare.</p>
+      </div>
+
+      <div class="card activity" data-index="6">
+        <div class="card-time">2:30 PM</div>
+        <div class="card-emoji">🚖</div>
+        <h3>Head ashore! Taxi to Lungomare</h3>
+        <p class="card-tip">Fresh and rested! Taxi to Lungomare seafront promenade. ~€10-15 from port, 5 min drive.</p>
+      </div>
+
+      <div class="card activity" data-index="7">
+        <div class="card-time">3:00 PM</div>
+        <div class="card-emoji">🌊</div>
+        <h3>Lungomare promenade + gelato!</h3>
+        <p class="card-tip">Flat, wide seafront walkway. Views of Vesuvius! Gelato shops nearby — toddler heaven. Let him run in the open areas.</p>
+      </div>
+
+      <div class="card activity" data-index="8">
+        <div class="card-time">4:00 PM</div>
+        <div class="card-emoji">🚡</div>
+        <h3>Optional: funicular ride!</h3>
+        <p class="card-tip">Funicolare Centrale: €1.10 per person. Up Vomero hill, great views. Stroller fits (fold it). Fun "ride" for toddler! ~15 min round trip.</p>
+      </div>
+
+      <div class="card activity" data-index="9">
+        <div class="card-time">5:00 PM</div>
+        <div class="card-emoji">🍕</div>
+        <h3>Neapolitan pizza!</h3>
+        <p class="card-tip">World's best pizza! Try Sorbillo or nearby spots on Lungomare. Toddler-friendly. Quick in and out. (Da Michele has 1-2 hr waits.)</p>
+      </div>
+
+      <div class="card alert-card" data-index="10">
+        <div class="card-time">7:30 PM</div>
+        <div class="card-emoji">🚨</div>
+        <h3>BACK ON SHIP — Deadline!</h3>
+        <p class="card-tip">Ship departs 8:00 PM. Be on gangway by 7:30 PM. Take taxi back by 6:30 PM to allow buffer. "Porto di Napoli, Terminal Crociere."</p>
+      </div>
+
+      <div class="card evening-card" data-index="11">
+        <div class="card-time">9:00 / 10:30 PM</div>
+        <div class="card-emoji">🎭</div>
+        <h3>World Theatre + Panorama Lounge</h3>
+        <p class="card-tip">Late shows work perfectly tonight. Or: Panorama Lounge aft Deck 6/7 for relaxed seating. Elixir Bar for cocktails if you need to decompress.</p>
+        <div class="card-badge">FREE</div>
+      </div>
+
+      <div class="card backup" data-index="12">
+        <div class="card-emoji">💜</div>
+        <h3>Feeling Overwhelmed?</h3>
+        <ul>
+          <li>Nap runs long? Shorter trip — just gelato + quick walk, back by 6:30</li>
+          <li>Toddler cranky? Skip Naples entirely — pool + dinner + theater on ship</li>
+          <li>Pompeii is NOT recommended with toddler (long ruins walk, hot)</li>
+          <li>Elixir Bar or Masters pub for low-key evening</li>
+        </ul>
+        <p class="card-reassure">Naples will always be there. Rest if you need to.</p>
+      </div>
+    </div>
+
+    <!-- DAY 4 — TAORMINA/MESSINA -->
+    <div class="day-cards" data-day="4">
+      <div class="card day-intro active" data-index="0">
+        <div class="card-emoji">🌋</div>
+        <div class="card-time">Day 4</div>
+        <h2>Taormina / Messina, Sicily</h2>
+        <p class="card-date">Tuesday, April 28, 2026 · In Port (Messina): 9:00 AM - 6:00 PM</p>
+        <div class="card-weather">
+          <span>🌬️ 53-58°F 🧥</span> · <span>☀️ 63-68°F</span> · <span>🌤️ 58-62°F</span>
+        </div>
+        <div class="card-outfit">
+          👗 Light jacket for morning · Layers (strip down by afternoon) · Walking shoes · Sunscreen for afternoon
+        </div>
+      </div>
+
+      <div class="card must-know" data-index="1">
+        <div class="card-emoji">⚡</div>
+        <h3>3 Things to Know Today</h3>
+        <ol class="must-know-list">
+          <li>Ship docks at MESSINA — Taormina is 45-min taxi away</li>
+          <li>Choose: Taormina (stunning views, cable car) OR Messina (easy, flat, noon clock tower)</li>
+          <li>Taormina has STEEP hills — bring baby carrier, not stroller!</li>
+        </ol>
+      </div>
+
+      <div class="card decision" data-index="2">
+        <div class="card-emoji">🤔</div>
+        <h3>Choose Your Adventure</h3>
+        <div class="decision-options">
+          <button class="decision-btn" onclick="choosePath('taormina')">
+            🌋 Taormina
+            <small>45-min taxi, stunning views, cable car, Greek Theatre</small>
+          </button>
+          <button class="decision-btn" onclick="choosePath('messina')">
+            🏛️ Messina
+            <small>5-min walk, flat, noon animated clock tower</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Taormina branch -->
+      <div class="card activity branch-card taormina" data-index="3">
+        <div class="card-time">9:00 AM</div>
+        <div class="card-emoji">🚖</div>
+        <h3>Taxi to Taormina</h3>
+        <p class="card-tip">~€35 one way, 45 min. Toddler sleeps on the ride — arrives refreshed! Shared taxi or ship bus excursion also works.</p>
+      </div>
+
+      <div class="card activity branch-card taormina" data-index="4">
+        <div class="card-time">9:45 AM</div>
+        <div class="card-emoji">🏛️</div>
+        <h3>Corso Umberto walk</h3>
+        <p class="card-tip">Main street — flat walkway, beautiful views, boutiques. Greek Theatre entrance nearby (stroller-accessible).</p>
+      </div>
+
+      <div class="card alert-card branch-card taormina" data-index="5">
+        <div class="card-emoji">🚡</div>
+        <h3>Cable Car (Funivia)</h3>
+        <p class="card-tip">Every 15 min, 3-min ride to Mazzaro Beach. ~€3 one-way. Hours: 7:45 AM-6 PM (open Tuesdays!). Fold stroller to fit. Great fun + stunning views!</p>
+      </div>
+
+      <div class="card alert-card branch-card taormina" data-index="6">
+        <div class="card-emoji">⚠️</div>
+        <h3>Stroller Alert: STEEP hills!</h3>
+        <p class="card-tip">Taormina main street has stairs and steep sections. Use baby carrier instead of stroller! Ancient Theatre has some steps — carrier essential for last bit.</p>
+      </div>
+
+      <!-- Messina branch -->
+      <div class="card activity branch-card messina" data-index="7">
+        <div class="card-time">9:00 AM</div>
+        <div class="card-emoji">🚶</div>
+        <h3>Walk to Messina city center</h3>
+        <p class="card-tip">Just 5 minutes from port! Flat, easy, zero stress. No taxi needed.</p>
+      </div>
+
+      <div class="card activity branch-card messina" data-index="8">
+        <div class="card-time">9:30 AM</div>
+        <div class="card-emoji">🏛️</div>
+        <h3>Piazza del Duomo + Cathedral</h3>
+        <p class="card-tip">Beautiful cathedral square. Let toddler run on the piazza. Flat and stroller-friendly.</p>
+      </div>
+
+      <div class="card alert-card branch-card messina" data-index="9">
+        <div class="card-time">12:00 PM</div>
+        <div class="card-emoji">🕐</div>
+        <h3>Watch the animated clock tower!</h3>
+        <p class="card-tip">Fires at exactly NOON — time your morning around it. Lion roars, rooster crows, figures move. Toddler will be mesmerized!</p>
+      </div>
+
+      <!-- Shared cards -->
+      <div class="card activity" data-index="10">
+        <div class="card-time">11:00 AM</div>
+        <div class="card-emoji">☕</div>
+        <h3>Cafe + Sicilian cannoli</h3>
+        <p class="card-tip">Both towns have lovely cafes with outdoor seating. Sicilian cannoli for toddler = life. Find a piazza for running around.</p>
+      </div>
+
+      <div class="card nap" data-index="11">
+        <div class="card-time">1:00 PM</div>
+        <div class="card-emoji">😴</div>
+        <h3>Nap Time — head back</h3>
+        <p class="card-tip">Taormina: book taxi for 12:45 — toddler sleeps the whole 45 min ride back! Messina: walk to ship (5 min), nap in stroller or cabin.</p>
+      </div>
+
+      <div class="card evening-card" data-index="12">
+        <div class="card-emoji">🎉</div>
+        <h3>Possible Gala Night #2 or Themed Party</h3>
+        <p class="card-tip">Check Daily Programme! White Party, Glow Party, or 90s Night at Luna Park Arena. If White Party: wear all white — fun + easy to pack! Theater show at 7:30 or 9 PM.</p>
+        <div class="card-badge">FREE · No booking for party</div>
+      </div>
+
+      <div class="card backup" data-index="13">
+        <div class="card-emoji">💜</div>
+        <h3>Feeling Overwhelmed?</h3>
+        <ul>
+          <li>Taormina too much? Messina is zero-stress, 5-min walk</li>
+          <li>Stay onboard — ship is nearly empty on port days, pools are peaceful</li>
+          <li>Gala Night overwhelming? Buffet has no dress code</li>
+          <li>Ancient Theatre in Taormina: views worth it, but use carrier for last bit</li>
+        </ul>
+        <p class="card-reassure">Both choices are wonderful. You can't go wrong.</p>
+      </div>
+    </div>
+
+    <!-- DAY 5 — VALLETTA -->
+    <div class="day-cards" data-day="5">
+      <div class="card day-intro active" data-index="0">
+        <div class="card-emoji">🏰</div>
+        <div class="card-time">Day 5</div>
+        <h2>Valletta, Malta</h2>
+        <p class="card-date">Wednesday, April 29, 2026 · In Port: 8:00 AM - 5:00 PM</p>
+        <div class="card-weather">
+          <span>🌤️ 59-63°F 🧥</span> · <span>☀️ 63-68°F</span> · <span>🌙 Ship</span>
+        </div>
+        <div class="card-outfit">
+          👗 Light jacket for morning (remove by afternoon) · Comfy shoes (cobblestone) · Warmer than Marseille!
+        </div>
+      </div>
+
+      <div class="card must-know" data-index="1">
+        <div class="card-emoji">⚡</div>
+        <h3>3 Things to Know Today</h3>
+        <ol class="must-know-list">
+          <li>Barrakka Lift: €1, 23 seconds — toddler will LOVE it</li>
+          <li>Republic Street is flat + stroller-friendly</li>
+          <li>Cannon fire at 12 PM — warn toddler first! (It's loud)</li>
+        </ol>
+      </div>
+
+      <div class="card activity" data-index="2">
+        <div class="card-time">9:00 AM</div>
+        <div class="card-emoji">🚖</div>
+        <h3>Taxi or walk to old town</h3>
+        <p class="card-tip">Taxi €5-8 from port (5 min). Or walk 15 min, slight uphill, stroller manageable. Taxi recommended with toddler. No car seat law for taxis in Malta.</p>
+      </div>
+
+      <div class="card activity" data-index="3">
+        <div class="card-time">9:15 AM</div>
+        <div class="card-emoji">🛗</div>
+        <h3>Barrakka Lift — UP!</h3>
+        <p class="card-tip">€1 each, 23 seconds! Toddler will squeal with delight. Stroller fits in the lift car. Find it at the Lower Barrakka end.</p>
+      </div>
+
+      <div class="card activity" data-index="4">
+        <div class="card-time">9:30 AM</div>
+        <div class="card-emoji">🌿</div>
+        <h3>Upper Barrakka Gardens</h3>
+        <p class="card-tip">Beautiful gardens, Grand Harbour view. Flat grassy area — perfect for toddler running! Open and safe. Spectacular views.</p>
+      </div>
+
+      <div class="card activity" data-index="5">
+        <div class="card-time">10:30 AM</div>
+        <div class="card-emoji">🚶</div>
+        <h3>Republic Street wander</h3>
+        <p class="card-tip">Main pedestrian street — flat, stroller-friendly, boutiques and cafes. Explore at your own pace. No must-do agenda!</p>
+      </div>
+
+      <div class="card activity" data-index="6">
+        <div class="card-time">11:30 AM</div>
+        <div class="card-emoji">☕</div>
+        <h3>Cafe: Kinnie + pastizzi</h3>
+        <p class="card-tip">Outdoor cafes on Republic St. Try Kinnie (Maltese orange drink) and pastizzi (local pastry). Toddler-friendly snacks!</p>
+      </div>
+
+      <div class="card alert-card" data-index="7">
+        <div class="card-time">12:00 PM</div>
+        <div class="card-emoji">💥</div>
+        <h3>Cannon fire at noon!</h3>
+        <p class="card-tip">Saluting Battery at Upper Barrakka fires at 12 PM and 4 PM daily. LOUD bang — warn toddler and cover his ears! Free to watch from the gardens.</p>
+      </div>
+
+      <div class="card nap" data-index="8">
+        <div class="card-time">1:00 PM</div>
+        <div class="card-emoji">😴</div>
+        <h3>Stroller Nap — back to port</h3>
+        <p class="card-tip">3 hrs active (9-12) → nap! Stroll back slowly toward port with sleeping toddler, or taxi back. Ship departs 5 PM — no rush.</p>
+      </div>
+
+      <div class="card evening-card" data-index="9">
+        <div class="card-time">Evening</div>
+        <div class="card-emoji">🎭</div>
+        <h3>World Theatre + Masters Pub</h3>
+        <p class="card-tip">One of the last shows — don't miss it! Book via app. Masters of the Sea pub on Deck 8 for live guitarist + relaxed drinks after.</p>
+        <div class="card-badge">FREE</div>
+      </div>
+
+      <div class="card backup" data-index="10">
+        <div class="card-emoji">💜</div>
+        <h3>Feeling Overwhelmed?</h3>
+        <ul>
+          <li>Skip lift — just wander Republic Street + find a cafe. Zero stress</li>
+          <li>St. John's Co-Cathedral is stunning + free — strollers welcome</li>
+          <li>Hot enough? Lower Barrakka has a small fountain — toddler dip!</li>
+          <li>Panorama Lounge for a quiet evening with sea views</li>
+        </ul>
+        <p class="card-reassure">Valletta is small and walkable. You're in control today.</p>
+      </div>
+    </div>
+
+    <!-- DAY 6 — SEA DAY -->
+    <div class="day-cards" data-day="6">
+      <div class="card day-intro active" data-index="0">
+        <div class="card-emoji">🌊</div>
+        <div class="card-time">Day 6</div>
+        <h2>Full Day at Sea</h2>
+        <p class="card-date">Thursday, April 30, 2026 · Sailing back to Barcelona</p>
+        <div class="card-weather">
+          <span>🌬️ Deck 60-64°F</span> · <span>☀️ 65-70°F</span> · <span>🌙 Ship indoor</span>
+        </div>
+        <div class="card-outfit">
+          👗 Swimsuit + cover-up · Warm layer between slides · Smart casual for farewell dinner · Sunscreen!
+        </div>
+      </div>
+
+      <div class="card must-know" data-index="1">
+        <div class="card-emoji">⚡</div>
+        <h3>3 Things to Know Today</h3>
+        <ol class="must-know-list">
+          <li>Best ship day! Aquapark, Doremiland, pool party — enjoy everything</li>
+          <li>Pack suitcases → outside cabin door by 11 PM tonight</li>
+          <li>Happy Dinner tonight! Kids eat at 5:30, then you dine in peace</li>
+        </ol>
+      </div>
+
+      <div class="card activity" data-index="2">
+        <div class="card-time">8:00 AM</div>
+        <div class="card-emoji">☕</div>
+        <h3>Leisurely breakfast</h3>
+        <p class="card-tip">Sit-down buffet or main dining room. No rush today! Mediterranean sunrise from Deck 20 aft if you're up early.</p>
+      </div>
+
+      <div class="card activity" data-index="3">
+        <div class="card-time">9:30 AM</div>
+        <div class="card-emoji">🎮</div>
+        <h3>Doremiland — last session!</h3>
+        <p class="card-tip">Deck 20. Mini Club LEGO (ages 3-11) — supervised play with LEGO activities, crafts, games. Baby Chicco Club for younger families. Parents: grab a coffee nearby!</p>
+      </div>
+
+      <div class="card activity" data-index="4">
+        <div class="card-time">10:30 AM</div>
+        <div class="card-emoji">🌊</div>
+        <h3>Aquapark water slides!</h3>
+        <p class="card-tip">Deck 19. Multiple slides — some gentle enough for toddlers with parent. Splash pool area. Heated water. Most exciting slot of the cruise!</p>
+      </div>
+
+      <div class="card nap" data-index="5">
+        <div class="card-time">1:00 PM</div>
+        <div class="card-emoji">😴</div>
+        <h3>NAP — cabin or stroller on deck</h3>
+        <p class="card-tip">3 hrs active (9:30-12:30) → perfect nap. Push stroller on Deck 8 promenade in fresh air, or dark cabin nap.</p>
+      </div>
+
+      <div class="card activity" data-index="6">
+        <div class="card-time">1:30 PM</div>
+        <div class="card-emoji">🧖</div>
+        <h3>Parents' break!</h3>
+        <p class="card-tip">While toddler naps: Zen Pool (adults only, heated, Deck 19) or MSC Spa (book in advance) or quiet lunch at specialty restaurant.</p>
+      </div>
+
+      <div class="card activity" data-index="7">
+        <div class="card-time">3:00 PM</div>
+        <div class="card-emoji">🎨</div>
+        <h3>Afternoon activity</h3>
+        <p class="card-tip">Trivia, dance class, craft with toddler, ping pong, pool deck party — check Daily Programme. Afternoon is when ship buzzes!</p>
+      </div>
+
+      <div class="card alert-card" data-index="8">
+        <div class="card-time">4:30 PM</div>
+        <div class="card-emoji">🧳</div>
+        <h3>Pack suitcases!</h3>
+        <p class="card-tip">Leave out tomorrow's clothes + carry-on items. Put suitcases outside cabin door by 11 PM tonight for collection. Don't forget chargers + toddler essentials in carry-on!</p>
+      </div>
+
+      <div class="card evening-card" data-index="9">
+        <div class="card-time">5:30 PM</div>
+        <div class="card-emoji">🍽️</div>
+        <h3>Happy Dinner — kids first, then you!</h3>
+        <p class="card-tip">Kids served at 5:30 PM with Fun Time performers. Then entertainment staff picks them up so you dine leisurely at 7-8:30 PM. Book at restaurant reception.</p>
+        <div class="card-badge">FREE on port days · Small charge sea days</div>
+      </div>
+
+      <div class="card evening-card" data-index="10">
+        <div class="card-time">9:00 / 10:30 PM</div>
+        <div class="card-emoji">🎭</div>
+        <h3>Last World Theatre Show</h3>
+        <p class="card-tip">Book via app. Last chance — popular shows sell out fast. Make it your best evening outfit. You've earned this!</p>
+        <div class="card-badge">FREE · Last night!</div>
+      </div>
+
+      <div class="card evening-card" data-index="11">
+        <div class="card-time">10:30 PM+</div>
+        <div class="card-emoji">🎉</div>
+        <h3>Farewell party (or bed!)</h3>
+        <p class="card-tip">Luna Park Arena: Glow Party / Disco / Dance till midnight. Or Panorama Lounge for something calmer. Or bed by 10 — you earned it! Big disembark day tomorrow.</p>
+      </div>
+
+      <div class="card backup" data-index="12">
+        <div class="card-emoji">💜</div>
+        <h3>Feeling Overwhelmed?</h3>
+        <ul>
+          <li>Botanic Pool (heated indoor) if weather is cloudy</li>
+          <li>Toddler won't nap? Mini Club LEGO drop-off — grab 1.5 hrs of couple time</li>
+          <li>Specialty dining not booked? Buffet is completely fine, no dress code</li>
+          <li>Too tired for party? In bed by 10 PM is completely valid</li>
+        </ul>
+        <p class="card-reassure">This was a wonderful week. Soak in every last minute — or rest. Both are perfect.</p>
+      </div>
+    </div>
+
+    <!-- DAY 7 — DISEMBARK -->
+    <div class="day-cards" data-day="7">
+      <div class="card day-intro active" data-index="0">
+        <div class="card-emoji">🏠</div>
+        <div class="card-time">Day 7</div>
+        <h2>Barcelona: Disembarkation</h2>
+        <p class="card-date">Friday, May 1, 2026 · Arrive 8:00 AM</p>
+        <div class="card-weather">
+          <span>🌅 50-52°F</span>
+        </div>
+        <div class="card-outfit">
+          👗 Comfortable travel clothes · Jacket for morning · Easy shoes
+        </div>
+      </div>
+
+      <div class="card must-know" data-index="1">
+        <div class="card-emoji">⚡</div>
+        <h3>3 Things to Know Today</h3>
+        <ol class="must-know-list">
+          <li>Ship arrives 8 AM — breakfast early, then wait for your deck call</li>
+          <li>Suitcases were collected last night — just carry-on today</li>
+          <li>Taxi from port ~€15-25 to city center or airport</li>
+        </ol>
+      </div>
+
+      <div class="card activity" data-index="2">
+        <div class="card-time">7:00 AM</div>
+        <div class="card-emoji">☕</div>
+        <h3>Early breakfast</h3>
+        <p class="card-tip">Buffet opens early on disembark day. Eat well — pack toddler snacks for the journey home. No rush, but be ready when your deck is called.</p>
+      </div>
+
+      <div class="card activity" data-index="3">
+        <div class="card-time">8:00 - 10:00 AM</div>
+        <div class="card-emoji">🛳️</div>
+        <h3>Disembarkation</h3>
+        <p class="card-tip">Wait for your deck number to be called. Collect suitcases in the terminal. Stroller through customs. Taxi rank right outside.</p>
+      </div>
+
+      <div class="card backup" data-index="4">
+        <div class="card-emoji">💛</div>
+        <h3>You did it!</h3>
+        <ul>
+          <li>7 days, 6 ports, 1 toddler — and you nailed it</li>
+          <li>Every nap happened (mostly)</li>
+          <li>Every gelato was earned</li>
+          <li>Every backup plan was there if you needed it</li>
+        </ul>
+        <p class="card-reassure">You're amazing parents. Welcome home.</p>
+      </div>
+    </div>
+
+    <button class="nav-arrow next" onclick="nextCard()">&#8250;</button>
+  </div>
+
+  <div class="card-dots" id="cardDots"></div>
+</div>
+
+<!-- PRE-TRIP SECTION -->
+<div class="main-section" id="section-checklist">
+  <div class="card-container">
+    <button class="nav-arrow prev" onclick="prevCard()">&#8249;</button>
+    <div class="day-cards active-day" data-day="checklist">
+
+      <div class="card active" data-index="0" style="border-top-color: #1a6fa8;">
+        <div class="card-emoji">📱</div>
+        <h3>2 Weeks Before (Apr 10)</h3>
+        <label><input type="checkbox"><span>Download MSC for Me app — create account, link booking</span></label>
+        <label><input type="checkbox"><span>Pre-book: dining, spa, shows, shore excursions</span></label>
+        <label><input type="checkbox"><span>Book Genoa Aquarium online (acquariodigenova.it) — skip queues. Under 3 FREE, ~€17 for 3+, ~€25 adult</span></label>
+      </div>
+
+      <div class="card" data-index="1" style="border-top-color: #0f8a78;">
+        <div class="card-emoji">✅</div>
+        <h3>1 Week Before (Apr 17)</h3>
+        <label><input type="checkbox"><span>Online check-in at MSC website — upload passport photos, health forms</span></label>
+        <label><input type="checkbox"><span>Get assigned check-in slot (10 AM-2 PM)</span></label>
+        <label><input type="checkbox"><span>Notify bank of travel dates: Italy, France, Malta, Spain</span></label>
+      </div>
+
+      <div class="card" data-index="2" style="border-top-color: #c59500;">
+        <div class="card-emoji">🧳</div>
+        <h3>Day Before (Apr 23)</h3>
+        <label><input type="checkbox"><span>Pack suitcases per packing list (see Packing section)</span></label>
+        <label><input type="checkbox"><span>Leave out Day 1 clothes + carry-on essentials</span></label>
+        <label><input type="checkbox"><span>Charge all devices: phones, tablets, battery bank, camera</span></label>
+        <label><input type="checkbox"><span>Print this guide + pack in carry-on bag</span></label>
+      </div>
+
+      <div class="card" data-index="3" style="border-top-color: #c63680;">
+        <div class="card-emoji">🔍</div>
+        <h3>Morning Of (Apr 24)</h3>
+        <label><input type="checkbox"><span>Passports (all 3) — check!</span></label>
+        <label><input type="checkbox"><span>Booking confirmation (screenshot on phone)</span></label>
+        <label><input type="checkbox"><span>Toddler snacks packed for travel</span></label>
+        <label><input type="checkbox"><span>This guide in carry-on</span></label>
+        <label><input type="checkbox"><span>Deep breath. You're ready. Let's go!</span></label>
+      </div>
+    </div>
+    <button class="nav-arrow next" onclick="nextCard()">&#8250;</button>
+  </div>
+  <div class="card-dots" id="cardDotsChecklist"></div>
+</div>
+
+<!-- PACKING SECTION -->
+<div class="main-section" id="section-packing">
+  <div class="card-container">
+    <button class="nav-arrow prev" onclick="prevCard()">&#8249;</button>
+    <div class="day-cards active-day" data-day="packing">
+
+      <div class="card active" data-index="0" style="border-top-color: #1a6fa8;">
+        <div class="card-emoji">🧥</div>
+        <h3>Jackets &amp; Outerwear</h3>
+        <label><input type="checkbox"><span>Light jacket x2 (one each) — ALL mornings + evenings</span></label>
+        <label><input type="checkbox"><span>Packable wind/rain jacket — backup</span></label>
+        <label><input type="checkbox"><span>Smart blazer x1 (wife: smart jacket/cardigan) — 2 Gala Nights</span></label>
+        <label><input type="checkbox"><span>Warm scarf — especially Marseille morning (47°F!)</span></label>
+        <label><input type="checkbox"><span>Light cardigan x2 — ship theater AC is cold!</span></label>
+      </div>
+
+      <div class="card" data-index="1" style="border-top-color: #c63680;">
+        <div class="card-emoji">👗</div>
+        <h3>Evenings &amp; Dining</h3>
+        <label><input type="checkbox"><span>2 Gala Night outfits: cocktail dress or smart trousers + blouse / dark suit + blazer</span></label>
+        <label><input type="checkbox"><span>5 smart-casual evening outfits — nice trousers/jeans + tops</span></label>
+        <label><input type="checkbox"><span>Dress shoes or smart sandals</span></label>
+        <label><input type="checkbox"><span>White outfit — for potential White Party!</span></label>
+        <label><input type="checkbox"><span>Comfortable closed-toe shoes for dining rooms</span></label>
+      </div>
+
+      <div class="card" data-index="2" style="border-top-color: #0f8a78;">
+        <div class="card-emoji">🩱</div>
+        <h3>Daywear &amp; Shore</h3>
+        <label><input type="checkbox"><span>Comfortable walking shoes x2 pairs (rotate daily)</span></label>
+        <label><input type="checkbox"><span>Jeans or smart casual trousers x3</span></label>
+        <label><input type="checkbox"><span>Long-sleeve tops x4</span></label>
+        <label><input type="checkbox"><span>Short-sleeve tops x3 (warmer afternoons)</span></label>
+        <label><input type="checkbox"><span>Sundress or casual dress (wife) — layer over it</span></label>
+        <label><input type="checkbox"><span>Small daypack for shore excursions</span></label>
+      </div>
+
+      <div class="card" data-index="3" style="border-top-color: #c59500;">
+        <div class="card-emoji">🏊</div>
+        <h3>Pool &amp; Aquapark</h3>
+        <label><input type="checkbox"><span>Swimsuits x2 each (one drying, one wearing)</span></label>
+        <label><input type="checkbox"><span>Cover-up / beach dress</span></label>
+        <label><input type="checkbox"><span>Flip flops / pool sandals</span></label>
+        <label><input type="checkbox"><span>High-SPF sunscreen (Mediterranean sun!)</span></label>
+        <label><input type="checkbox"><span>Beach bag / waterproof phone pouch</span></label>
+      </div>
+
+      <div class="card" data-index="4" style="border-top-color: #7042b2;">
+        <div class="card-emoji">👶</div>
+        <h3>Toddler Essentials</h3>
+        <label><input type="checkbox"><span>Toddler swimsuit x2 + rash guard + swim hat</span></label>
+        <label><input type="checkbox"><span>Warm fleece + baby jacket x2</span></label>
+        <label><input type="checkbox"><span>Toddler walking shoes + sandals</span></label>
+        <label><input type="checkbox"><span>Compact stroller (essential every day!)</span></label>
+        <label><input type="checkbox"><span>Snacks: fruit pouches, crackers, raisins</span></label>
+        <label><input type="checkbox"><span>Toddler sunscreen SPF50+</span></label>
+        <label><input type="checkbox"><span>Travel sound machine for naps</span></label>
+        <label><input type="checkbox"><span>Comfort toy / blanket for cabin nap</span></label>
+        <label><input type="checkbox"><span>Baby carrier (for Taormina hills!)</span></label>
+        <label><input type="checkbox"><span>Change of clothes x5 (spills happen!)</span></label>
+      </div>
+
+      <div class="card" data-index="5" style="border-top-color: #2e7d32;">
+        <div class="card-emoji">🚫</div>
+        <h3>Don't Pack — Ship Provides FREE</h3>
+        <p class="card-tip" style="text-align:left; max-width: 100%;">
+          <strong>Chicco partnership</strong> — all free at reception:<br><br>
+          &#10003; Crib / travel cot<br>
+          &#10003; Bottle warmer<br>
+          &#10003; Backup stroller (if yours breaks)<br>
+          &#10003; High chairs (all restaurants)<br>
+          &#10003; Baby shampoo/wash (at Baby Club)
+        </p>
+      </div>
+
+      <div class="card" data-index="6" style="border-top-color: #e07b1a;">
+        <div class="card-emoji">💊</div>
+        <h3>Health &amp; Meds</h3>
+        <label><input type="checkbox"><span>Seasickness bands/tablets</span></label>
+        <label><input type="checkbox"><span>Toddler pain reliever (Tylenol/ibuprofen)</span></label>
+        <label><input type="checkbox"><span>Allergy medication</span></label>
+        <label><input type="checkbox"><span>After-sun lotion</span></label>
+        <label><input type="checkbox"><span>Small first aid kit</span></label>
+        <label><input type="checkbox"><span>Prescription medication (original packaging for EU regs)</span></label>
+        <label><input type="checkbox"><span>Travel insurance docs — printed + digital</span></label>
+      </div>
+
+      <div class="card" data-index="7" style="border-top-color: #0075a2;">
+        <div class="card-emoji">📱</div>
+        <h3>Tech &amp; Documents</h3>
+        <label><input type="checkbox"><span>EU power adapters (Type C/F) x2</span></label>
+        <label><input type="checkbox"><span>Phone + chargers + portable battery bank</span></label>
+        <label><input type="checkbox"><span>MSC for Me app (pre-download!)</span></label>
+        <label><input type="checkbox"><span>Passports (all 3) + copies on phone</span></label>
+        <label><input type="checkbox"><span>Cruise booking confirmation — screenshot</span></label>
+        <label><input type="checkbox"><span>Travel insurance card (physical + digital)</span></label>
+        <label><input type="checkbox"><span>Camera or GoPro for Aquapark!</span></label>
+      </div>
+
+      <div class="card" data-index="8" style="border-top-color: #2e7d32;">
+        <div class="card-emoji">🌡️</div>
+        <h3>Temperature Quick Guide</h3>
+        <p class="card-tip" style="text-align:left; max-width: 100%; font-size: 13px;">
+          <strong>47-52°F</strong> — Jacket + scarf + warm layer (Marseille AM)<br>
+          <strong>52-58°F</strong> — Light jacket + long pants (Genoa, Taormina, Barcelona AM)<br>
+          <strong>58-63°F</strong> — Light jacket optional (Valletta AM, Naples PM)<br>
+          <strong>63-68°F</strong> — Cardigan enough (Naples, Taormina, Valletta PM)<br>
+          <strong>Ship interior</strong> — Always bring cardigan! Theater AC is cold
+        </p>
+      </div>
+    </div>
+    <button class="nav-arrow next" onclick="nextCard()">&#8250;</button>
+  </div>
+  <div class="card-dots" id="cardDotsPacking"></div>
+</div>
+
+<!-- QUICK REF SECTION -->
+<div class="main-section" id="section-ref">
+  <div class="card-container">
+    <button class="nav-arrow prev" onclick="prevCard()">&#8249;</button>
+    <div class="day-cards active-day" data-day="ref">
+
+      <div class="card active" data-index="0" style="border-top-color: #1a6fa8; padding: 20px 16px; max-width: 560px;">
+        <div class="card-emoji">📊</div>
+        <h3>Port Summary</h3>
+        <table class="ref-table">
+          <thead><tr><th>Port</th><th>Transport</th><th>Toddler Win</th><th>Back by</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Barcelona</strong></td><td>Taxi €15-25</td><td>Sail-away + palm show</td><td>N/A</td></tr>
+            <tr><td><strong>Marseille</strong></td><td>FREE shuttle / €12-18</td><td>Carousel + Old Port</td><td>5 PM</td></tr>
+            <tr><td><strong>Genoa</strong></td><td>10-min walk!</td><td>Aquarium (U3 FREE)</td><td>3:30 PM</td></tr>
+            <tr><td><strong>Naples</strong></td><td>Taxi €10-15</td><td>Gelato + funicular</td><td>7:30 PM</td></tr>
+            <tr><td><strong>Sicily</strong></td><td>Walk 5min / €35</td><td>Clock tower / cable car</td><td>5 PM</td></tr>
+            <tr><td><strong>Valletta</strong></td><td>Taxi €5-8 / 15min walk</td><td>Barrakka Lift €1!</td><td>4 PM</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" data-index="1" style="border-top-color: #3949ab; padding: 20px 16px; max-width: 560px;">
+        <div class="card-emoji">🎭</div>
+        <h3>Entertainment Guide</h3>
+        <table class="ref-table">
+          <thead><tr><th>Venue</th><th>Times</th><th>Cost</th><th>Book?</th></tr></thead>
+          <tbody>
+            <tr><td><strong>World Theatre</strong></td><td>7:30 / 9 / 10:30</td><td>FREE</td><td>App, night before</td></tr>
+            <tr><td><strong>Palm Tree Show</strong></td><td>~6 PM, Deck 8</td><td>FREE</td><td>No</td></tr>
+            <tr><td><strong>Luna Park Arena</strong></td><td>9 PM+</td><td>FREE</td><td>No</td></tr>
+            <tr><td><strong>Panorama Lounge</strong></td><td>8/9:30 PM</td><td>FREE</td><td>No</td></tr>
+            <tr><td><strong>Masters Pub</strong></td><td>Evening</td><td>FREE</td><td>No</td></tr>
+            <tr><td><strong>Doremiland</strong></td><td>9 AM-11 PM</td><td>FREE</td><td>Register desk</td></tr>
+            <tr><td><strong>Happy Dinner</strong></td><td>5:30 PM</td><td>FREE*</td><td>Restaurant desk</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:11px; color:#888; margin-top:8px;">*Small charge on sea days</p>
+      </div>
+
+      <div class="card" data-index="2" style="border-top-color: #7042b2; padding: 20px 16px; max-width: 560px;">
+        <div class="card-emoji">👶</div>
+        <h3>Kids Services</h3>
+        <table class="ref-table">
+          <thead><tr><th>Service</th><th>Ages</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Mini Club LEGO</strong></td><td>3-11 yrs</td><td>FREE</td></tr>
+            <tr><td><strong>Baby Chicco Club</strong></td><td>0-2 yrs</td><td>FREE (parent stays)</td></tr>
+            <tr><td><strong>Happy Dinner</strong></td><td>3-11 yrs</td><td>FREE port / $ sea</td></tr>
+            <tr><td><strong>Fun Time Dinner</strong></td><td>All ages</td><td>FREE</td></tr>
+            <tr><td><strong>Chicco Baby Gear</strong></td><td>All</td><td>FREE</td></tr>
+            <tr><td><strong>In-Cabin Babysitting</strong></td><td>All</td><td>~€25-30/session</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size: 12px; color: #666; margin-top: 12px; line-height: 1.5;">
+          Doremiland: 766 m², 7 rooms, Deck 20. Register at kids club desk on Day 0. Under 3 dining: FREE everywhere!
+        </p>
+      </div>
+    </div>
+    <button class="nav-arrow next" onclick="nextCard()">&#8250;</button>
+  </div>
+  <div class="card-dots" id="cardDotsRef"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<footer class="bottom-nav">
+  <button class="active" onclick="showSection('days', this)"><span class="bn-icon">📅</span> Days</button>
+  <button onclick="showSection('checklist', this)"><span class="bn-icon">✅</span> Pre-Trip</button>
+  <button onclick="showSection('packing', this)"><span class="bn-icon">🎒</span> Packing</button>
+  <button onclick="showSection('ref', this)"><span class="bn-icon">📊</span> Quick Ref</button>
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  var currentDay = 0;
+  var currentCard = 0;
+  var currentSection = 'days';
+  var chosenPath = null;
+
+  var dayColors = ['#1a6fa8','#e07b1a','#0f8a78','#c59500','#c63680','#7042b2','#0075a2','#555'];
+  var dayLabels = [
+    'Day 0 \u2014 Barcelona: Embarkation',
+    'Day 1 \u2014 Marseille, France',
+    'Day 2 \u2014 Genoa, Italy',
+    'Day 3 \u2014 Naples, Italy',
+    'Day 4 \u2014 Taormina / Messina, Sicily',
+    'Day 5 \u2014 Valletta, Malta',
+    'Day 6 \u2014 Full Day at Sea',
+    'Day 7 \u2014 Barcelona: Disembarkation'
+  ];
+
+  function selectDay(dayIndex) {
+    currentDay = dayIndex;
+    currentCard = 0;
+    chosenPath = null;
+    var dots = document.querySelectorAll('.day-dots .dot');
+    for (var i = 0; i < dots.length; i++) {
+      if (i === dayIndex) { dots[i].classList.add('active'); } else { dots[i].classList.remove('active'); }
+    }
+    var allDayCards = document.querySelectorAll('#section-days .day-cards');
+    for (var j = 0; j < allDayCards.length; j++) { allDayCards[j].classList.remove('active-day'); }
+    var target = document.querySelector('#section-days .day-cards[data-day="' + dayIndex + '"]');
+    if (target) {
+      target.classList.add('active-day');
+      var branchCards = target.querySelectorAll('.branch-card');
+      for (var k = 0; k < branchCards.length; k++) {
+        branchCards[k].style.display = 'none';
+        branchCards[k].classList.remove('active');
+      }
+      showCard(0);
+    }
+    document.documentElement.style.setProperty('--day-color', dayColors[dayIndex]);
+    var label = document.getElementById('dayLabelBar');
+    label.textContent = dayLabels[dayIndex];
+    label.style.color = dayColors[dayIndex];
+  }
+
+  function getVisibleCards() {
+    var container;
+    if (currentSection === 'days') {
+      container = document.querySelector('#section-days .day-cards.active-day');
+    } else {
+      container = document.querySelector('#section-' + currentSection + ' .day-cards');
+    }
+    if (!container) return [];
+    var allCards = container.querySelectorAll('.card');
+    var visible = [];
+    for (var i = 0; i < allCards.length; i++) {
+      var c = allCards[i];
+      if (c.classList.contains('branch-card')) {
+        if (!chosenPath) continue;
+        if (!c.classList.contains(chosenPath)) continue;
+      }
+      visible.push(c);
+    }
+    return visible;
+  }
+
+  function showCard(index) {
+    var cards = getVisibleCards();
+    if (cards.length === 0) return;
+    if (index < 0 || index >= cards.length) return;
+    currentCard = index;
+    var container;
+    if (currentSection === 'days') {
+      container = document.querySelector('#section-days .day-cards.active-day');
+    } else {
+      container = document.querySelector('#section-' + currentSection + ' .day-cards');
+    }
+    var all = container.querySelectorAll('.card');
+    for (var i = 0; i < all.length; i++) { all[i].classList.remove('active'); }
+    var t = cards[index];
+    t.classList.add('active');
+    t.style.animation = 'none';
+    void t.offsetHeight;
+    t.style.animation = '';
+    updateDots(cards.length, index);
+  }
+
+  function nextCard() { showCard(currentCard + 1); }
+  function prevCard() { showCard(currentCard - 1); }
+
+  function updateDots(total, active) {
+    var dotsId = 'cardDots';
+    if (currentSection === 'checklist') dotsId = 'cardDotsChecklist';
+    else if (currentSection === 'packing') dotsId = 'cardDotsPacking';
+    else if (currentSection === 'ref') dotsId = 'cardDotsRef';
+    var container = document.getElementById(dotsId);
+    if (!container) return;
+    while (container.firstChild) { container.removeChild(container.firstChild); }
+    for (var i = 0; i < total; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'cdot' + (i === active ? ' active' : '');
+      dot.setAttribute('data-idx', i);
+      dot.addEventListener('click', function() {
+        showCard(parseInt(this.getAttribute('data-idx')));
+      });
+      container.appendChild(dot);
+    }
+  }
+
+  function showSection(section, btn) {
+    currentSection = section;
+    currentCard = 0;
+    var sections = document.querySelectorAll('.main-section');
+    for (var i = 0; i < sections.length; i++) { sections[i].classList.remove('active'); }
+    document.getElementById('section-' + section).classList.add('active');
+    var buttons = document.querySelectorAll('.bottom-nav button');
+    for (var j = 0; j < buttons.length; j++) { buttons[j].classList.remove('active'); }
+    if (btn) btn.classList.add('active');
+    var dayDots = document.querySelector('.day-dots');
+    var dayLabel = document.getElementById('dayLabelBar');
+    if (section === 'days') {
+      dayDots.style.display = 'flex';
+      dayLabel.style.display = 'block';
+      selectDay(currentDay);
+    } else {
+      dayDots.style.display = 'none';
+      dayLabel.style.display = 'none';
+      showCard(0);
+    }
+  }
+
+  function choosePath(path) {
+    chosenPath = path;
+    var dayCards = document.querySelector('.day-cards[data-day="4"]');
+    if (!dayCards) return;
+    var branches = dayCards.querySelectorAll('.branch-card');
+    for (var i = 0; i < branches.length; i++) {
+      if (branches[i].classList.contains(path)) {
+        branches[i].style.display = '';
+      } else {
+        branches[i].style.display = 'none';
+      }
+    }
+    nextCard();
+  }
+
+  // Keyboard
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight') nextCard();
+    if (e.key === 'ArrowLeft') prevCard();
+  });
+
+  // Touch swipe
+  var touchStartX = 0;
+  var touchStartY = 0;
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function(e) {
+    var dx = touchStartX - e.changedTouches[0].clientX;
+    var dy = touchStartY - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx > 0) { nextCard(); } else { prevCard(); }
+    }
+  }, { passive: true });
+
+  // Expose to global for onclick handlers
+  window.selectDay = selectDay;
+  window.showCard = showCard;
+  window.nextCard = nextCard;
+  window.prevCard = prevCard;
+  window.showSection = showSection;
+  window.choosePath = choosePath;
+
+  // Init
+  document.addEventListener('DOMContentLoaded', function() { selectDay(0); });
+})();
+</script>
+</body>
+</html>

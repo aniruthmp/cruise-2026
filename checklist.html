@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSC World Europa — Family Cruise Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --barcelona: #1a6fa8;
+  --marseille: #e07b1a;
+  --genoa: #0f8a78;
+  --naples: #c59500;
+  --taormina: #c63680;
+  --valletta: #7042b2;
+  --sea: #0075a2;
+  --disembark: #555;
+  --morning: #fff8e1;
+  --afternoon: #e3f2fd;
+  --evening: #e8eaf6;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 11.5pt;
+  line-height: 1.45;
+  color: #222;
+  background: #eee;
+}
+h1, h2, h3, h4 { font-family: 'Nunito', sans-serif; }
+.checklist-page {
+  width: 210mm;
+  min-height: 296mm;
+  margin: 20px auto;
+  padding: 1.5cm;
+  background: #fff;
+  page-break-after: always;
+  position: relative;
+}
+.checklist-page:last-child { page-break-after: auto; }
+
+/* Cover page */
+.cover-header {
+  text-align: center;
+  padding: 18px 0 12px;
+  border-bottom: 3px solid var(--barcelona);
+  margin-bottom: 14px;
+}
+.cover-header h1 {
+  font-size: 22pt;
+  font-weight: 800;
+  color: var(--barcelona);
+  margin-bottom: 4px;
+}
+.cover-header .subtitle {
+  font-size: 11pt;
+  color: #555;
+}
+.how-to-use {
+  background: #f5f7fa;
+  border-left: 4px solid var(--barcelona);
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  font-size: 10pt;
+  color: #444;
+}
+.print-btn {
+  display: inline-block;
+  background: var(--barcelona);
+  color: #fff;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 4px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 11pt;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 14px;
+}
+.print-btn:hover { opacity: 0.85; }
+
+/* Day page headers */
+.day-header {
+  padding: 10px 14px;
+  color: #fff;
+  margin-bottom: 10px;
+}
+.day-header h2 { font-size: 16pt; font-weight: 800; }
+.day-header .day-sub { font-size: 9.5pt; opacity: 0.9; }
+.day-border { border-left: 5px solid; padding-left: 0; }
+
+/* Kit box */
+.kit-box {
+  border: 1.5px solid #bbb;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  font-size: 9.5pt;
+}
+.kit-box strong { font-size: 10pt; }
+
+/* Time section headers */
+.time-section {
+  padding: 4px 10px;
+  margin: 8px 0 4px;
+  font-weight: 700;
+  font-family: 'Nunito', sans-serif;
+  font-size: 10.5pt;
+  border-radius: 2px;
+}
+.time-morning { background: var(--morning); }
+.time-afternoon { background: var(--afternoon); }
+.time-evening { background: var(--evening); }
+
+/* Checkbox items */
+.cb-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 2px 0 2px 4px;
+  font-size: 10pt;
+  line-height: 1.4;
+}
+.cb-item input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  margin-top: 2px;
+  accent-color: currentColor;
+  cursor: pointer;
+}
+.cb-item .cb-time {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cb-item label { cursor: pointer; }
+
+/* Comfort tip */
+.comfort-tip {
+  background: #faf5ff;
+  border-left: 3px solid #9c7ce0;
+  padding: 4px 10px;
+  margin: 6px 0;
+  font-size: 9pt;
+  color: #555;
+}
+
+/* Notes area */
+.notes-area {
+  margin-top: 8px;
+  font-size: 9.5pt;
+  font-weight: 700;
+}
+.notes-lines {
+  height: 40px;
+  background: repeating-linear-gradient(to bottom, transparent, transparent 19px, #ccc 19px, #ccc 20px);
+  margin-top: 2px;
+}
+
+/* Before-you-go sections */
+.byg-section h3 {
+  font-size: 11pt;
+  margin: 10px 0 4px;
+  padding-bottom: 2px;
+  border-bottom: 1.5px solid #ddd;
+}
+.byg-section .cb-item { font-size: 9.5pt; }
+
+/* Packing: two-column grid */
+.pack-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 18px;
+}
+.pack-category h4 {
+  font-size: 10pt;
+  margin: 6px 0 3px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #ccc;
+}
+.pack-category .cb-item { font-size: 9pt; line-height: 1.35; padding: 1px 0; }
+.pack-category .cb-item input[type="checkbox"] { width: 12px; height: 12px; min-width: 12px; }
+.pack-category.dont-pack .cb-item label { text-decoration: line-through; color: #888; }
+
+/* Quick ref table */
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5pt;
+  margin-top: 8px;
+}
+.ref-table th {
+  background: #333;
+  color: #fff;
+  padding: 5px 6px;
+  text-align: left;
+  font-weight: 700;
+  font-family: 'Nunito', sans-serif;
+}
+.ref-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid #ddd;
+  vertical-align: top;
+}
+.ref-table tr:nth-child(even) td { background: #fafafa; }
+.ref-table .port-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.emergency-box {
+  border: 2px solid #333;
+  padding: 8px 12px;
+  margin-top: 14px;
+  font-size: 9.5pt;
+}
+.emergency-box strong { font-size: 10pt; }
+
+/* Section check-all btn */
+.check-all-btn {
+  font-size: 8pt;
+  background: none;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  padding: 1px 8px;
+  cursor: pointer;
+  color: #777;
+  float: right;
+  margin-top: -2px;
+}
+.check-all-btn:hover { background: #eee; }
+
+/* Print styles */
+@page {
+  margin: 1.2cm 1.5cm;
+  size: A4;
+}
+@media print {
+  body { background: #fff; }
+  .checklist-page {
+    width: auto;
+    min-height: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .print-btn, .check-all-btn, .no-print { display: none !important; }
+  .cb-item input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid #333;
+    border-radius: 2px;
+    background: #fff;
+  }
+  .how-to-use { background: none; }
+  .comfort-tip { background: none; }
+  .ref-table tr:nth-child(even) td { background: none; }
+}
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .checklist-page {
+    width: 100%;
+    min-height: auto;
+    padding: 16px;
+    margin: 8px 0;
+    page-break-after: avoid;
+  }
+  .cover-header h1 { font-size: 20px; }
+  .cover-header .subtitle { font-size: 13px; }
+  .day-header h2 { font-size: 16px; }
+  .day-header .day-sub { font-size: 11px; }
+  .pack-grid { grid-template-columns: 1fr; }
+  .cb-item { font-size: 14px; padding: 4px 0; }
+  .cb-item input[type="checkbox"] { width: 20px; height: 20px; min-width: 20px; }
+  .ref-table { font-size: 11px; }
+  .emergency-box { font-size: 12px; }
+  .kit-box { font-size: 12px; }
+  .comfort-tip { font-size: 11px; }
+  .time-section { font-size: 13px; }
+  .notes-lines { display: none; }
+  .how-to-use { font-size: 12px; }
+  .byg-section .cb-item { font-size: 13px; }
+  .print-btn { width: 100%; text-align: center; }
+}
+.home-link {
+  display: inline-block;
+  padding: 8px 16px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 13px;
+  color: #1a6fa8;
+  text-decoration: none;
+  background: #f0f4f8;
+  border-radius: 6px;
+  margin: 10px 10px 0;
+}
+.home-link:hover { background: #dce6f0; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="home-link no-print">← Back to Guide Menu</a>
+
+<!-- PAGE 1: Cover + Before You Go -->
+<div class="checklist-page">
+  <div class="cover-header">
+    <h1>&#9875; MSC World Europa &mdash; Family Cruise Checklist</h1>
+    <div class="subtitle">April 24 &ndash; May 1, 2026 &middot; Barcelona Roundtrip &middot; Aniruth, wife &amp; toddler &#129490;</div>
+  </div>
+  <div class="how-to-use">
+    <strong>How to use:</strong> Print this guide, pack it in your carry-on. Check off items as you go. Each day fits on one page.
+  </div>
+  <button class="print-btn" onclick="window.print()">&#128424; Print This Guide</button>
+
+  <div class="byg-section">
+    <h2 style="font-size:14pt; color:var(--barcelona); border-bottom:2px solid var(--barcelona); padding-bottom:4px; margin-bottom:4px;">Before You Go Checklist</h2>
+
+    <h3>2+ Weeks Before (by Apr 10)</h3>
+    <div class="cb-item"><input type="checkbox" id="b1"><label for="b1">Download MSC for You app + create account + link booking</label></div>
+    <div class="cb-item"><input type="checkbox" id="b2"><label for="b2">Book Genoa Aquarium tickets online (under 3 FREE, &euro;17 for 3+, ~&euro;25 adult)</label></div>
+    <div class="cb-item"><input type="checkbox" id="b3"><label for="b3">Online check-in at MSC website &mdash; upload passport photos, health forms</label></div>
+    <div class="cb-item"><input type="checkbox" id="b4"><label for="b4">Notify bank of travel dates (Italy, France, Malta, Spain)</label></div>
+    <div class="cb-item"><input type="checkbox" id="b5"><label for="b5">Request Chicco crib + bottle warmer via MSC app (FREE!)</label></div>
+
+    <h3>1 Week Before (by Apr 17)</h3>
+    <div class="cb-item"><input type="checkbox" id="b6"><label for="b6">Confirm travel insurance active</label></div>
+    <div class="cb-item"><input type="checkbox" id="b7"><label for="b7">Print this checklist guide</label></div>
+    <div class="cb-item"><input type="checkbox" id="b8"><label for="b8">Pack suitcases (see packing page)</label></div>
+    <div class="cb-item"><input type="checkbox" id="b9"><label for="b9">Book any remaining restaurant/show reservations on app</label></div>
+
+    <h3>Day Before (Apr 23)</h3>
+    <div class="cb-item"><input type="checkbox" id="b10"><label for="b10">Charge all devices (phones, tablets, battery bank, camera)</label></div>
+    <div class="cb-item"><input type="checkbox" id="b11"><label for="b11">Screenshot booking confirmation</label></div>
+    <div class="cb-item"><input type="checkbox" id="b12"><label for="b12">Set out tomorrow's clothes + carry-on bag</label></div>
+    <div class="cb-item"><input type="checkbox" id="b13"><label for="b13">Pack toddler snacks for travel day</label></div>
+
+    <h3>Departure Morning (Apr 24)</h3>
+    <div class="cb-item"><input type="checkbox" id="b14"><label for="b14">Passports in carry-on (all 3) + copies on phone</label></div>
+    <div class="cb-item"><input type="checkbox" id="b15"><label for="b15">This checklist in carry-on bag!</label></div>
+    <div class="cb-item"><input type="checkbox" id="b16"><label for="b16">Toddler comfort toy + snacks accessible</label></div>
+    <div class="cb-item"><input type="checkbox" id="b17"><label for="b17">Wallet + cards + travel insurance card</label></div>
+  </div>
+</div>
+
+<!-- PAGE 2: Day 0 — Barcelona Embarkation -->
+<div class="checklist-page day-border" style="border-left-color:var(--barcelona)">
+  <div class="day-header" style="background:var(--barcelona)">
+    <h2>Day 0 &mdash; Barcelona: Embarkation</h2>
+    <div class="day-sub">Friday, April 24 &middot; Board at 2 PM &middot; Departs evening</div>
+  </div>
+  <div class="kit-box" style="border-color:var(--barcelona)">
+    <strong>Today's Kit:</strong> 50&ndash;66&deg;F &middot; Jacket for morning + sail-away evening &middot; Walking shoes &middot; Smart casual for first dinner
+  </div>
+
+  <div class="time-section time-morning"><button class="check-all-btn no-print" data-section="d0m">check all</button>&#9728;&#65039; MORNING</div>
+  <div data-group="d0m">
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0m1"><label for="d0m1"><span class="cb-time">9:00 AM</span> &mdash; Check out of hotel + grab breakfast</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0m2"><label for="d0m2"><span class="cb-time">10:30 AM</span> &mdash; Taxi to Barcelona cruise port Terminal F (~&euro;15-25, 15 min)</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0m3"><label for="d0m3"><span class="cb-time">11:00 AM</span> &mdash; Port area: Maremag&#768;num mall, let toddler run and burn energy</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0m4"><label for="d0m4"><span class="cb-time">12:30 PM</span> &mdash; &#128164; Stroller nap &mdash; walk port area while you grab lunch</label></div>
+  </div>
+
+  <div class="time-section time-afternoon"><button class="check-all-btn no-print" data-section="d0a">check all</button>&#127780;&#65039; AFTERNOON</div>
+  <div data-group="d0a">
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0a1"><label for="d0a1"><span class="cb-time">2:00 PM</span> &mdash; Board ship! Passport + health forms ready. Stroller goes through security</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0a2"><label for="d0a2"><span class="cb-time">2:30 PM</span> &mdash; Cabin setup, unpack. Request FREE Chicco crib + bottle warmer at reception</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0a3"><label for="d0a3"><span class="cb-time">3:30 PM</span> &mdash; &#9889; CRITICAL: Open MSC app &rarr; book restaurants, theater shows, kids club registration</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0a4"><label for="d0a4"><span class="cb-time">4:00 PM</span> &mdash; Explore Aquapark + Doremiland (Deck 20). Register for Mini Club LEGO (ages 3-11)</label></div>
+  </div>
+
+  <div class="time-section time-evening"><button class="check-all-btn no-print" data-section="d0e">check all</button>&#127769; EVENING</div>
+  <div data-group="d0e">
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0e1"><label for="d0e1"><span class="cb-time">5:30 PM</span> &mdash; Early dinner at Les Dunes buffet (smart casual, high chairs available)</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0e2"><label for="d0e2"><span class="cb-time">6:00 PM</span> &mdash; &#9973; Sail-away from Barcelona! Bring jacket &mdash; 52-55&deg;F on deck</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0e3"><label for="d0e3"><span class="cb-time">6:15 PM</span> &mdash; Palm Tree Light Show &mdash; Deck 8 Promenade (toddler will love it!)</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0e4"><label for="d0e4"><span class="cb-time">8:00 PM</span> &mdash; Sail-Away Party at Luna Park Arena (or quieter: Masters of the Sea pub)</label></div>
+    <div class="cb-item" style="color:var(--barcelona)"><input type="checkbox" id="d0e5"><label for="d0e5"><span class="cb-time">8:30 PM</span> &mdash; Toddler bedtime &rarr; one parent enjoys evening entertainment</label></div>
+  </div>
+
+  <div class="comfort-tip">&#128156; If overwhelmed: Skip sail-away, order room service, unpack at your own pace</div>
+  <div class="notes-area">&#128221; Notes:<div class="notes-lines"></div></div>
+</div>
+
+<!-- PAGE 3: Day 1 — Marseille -->
+<div class="checklist-page day-border" style="border-left-color:var(--marseille)">
+  <div class="day-header" style="background:var(--marseille)">
+    <h2>Day 1 &mdash; Marseille, France</h2>
+    <div class="day-sub">Saturday, April 25 &middot; 7:00 AM &ndash; 6:00 PM &middot; FREE shuttle to Old Port</div>
+  </div>
+  <div class="kit-box" style="border-color:var(--marseille)">
+    <strong>Today's Kit:</strong> 47&ndash;65&deg;F &middot; &#129509; JACKET REQUIRED for morning (it's COLD!) &middot; Scarf + warm layers &middot; Walking shoes &middot; Toddler: puffer jacket + hat
+  </div>
+
+  <div class="time-section time-morning"><button class="check-all-btn no-print" data-section="d1m">check all</button>&#9728;&#65039; MORNING</div>
+  <div data-group="d1m">
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1m1"><label for="d1m1"><span class="cb-time">7:00 AM</span> &mdash; Breakfast onboard (pack toddler snacks for the day)</label></div>
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1m2"><label for="d1m2"><span class="cb-time">8:30 AM</span> &mdash; FREE MSC shuttle to Old Port (every 20 min) OR taxi ~&euro;12-18 (10 min)</label></div>
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1m3"><label for="d1m3"><span class="cb-time">9:00 AM</span> &mdash; Old Port (Vieux-Port) walk + Carousel (&euro;2-4) &mdash; flat, stroller-friendly!</label></div>
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1m4"><label for="d1m4"><span class="cb-time">10:00 AM</span> &mdash; Caf&eacute; stop along Quai de Rive Neuve &mdash; warm drinks, croissant for toddler</label></div>
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1m5"><label for="d1m5"><span class="cb-time">10:30 AM</span> &mdash; Let toddler run at the open plaza near the ferries</label></div>
+  </div>
+
+  <div class="time-section time-afternoon"><button class="check-all-btn no-print" data-section="d1a">check all</button>&#127780;&#65039; AFTERNOON</div>
+  <div data-group="d1a">
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1a1"><label for="d1a1"><span class="cb-time">1:00 PM</span> &mdash; &#128164; Stroller nap &mdash; walk or taxi back toward port</label></div>
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1a2"><label for="d1a2"><span class="cb-time">2:00 PM</span> &mdash; Taxi back: &ldquo;Terminal Croisi&egrave;res Marseille&rdquo; (~&euro;12-18)</label></div>
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1a3"><label for="d1a3"><span class="cb-time">2:30 PM</span> &mdash; Back onboard &mdash; Botanic Pool (heated indoor, Deck 19) or cabin rest</label></div>
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1a4"><label for="d1a4"><span class="cb-time">5:30 PM</span> &mdash; Early dinner (main dining room, smart casual)</label></div>
+  </div>
+
+  <div class="time-section time-evening"><button class="check-all-btn no-print" data-section="d1e">check all</button>&#127769; EVENING</div>
+  <div data-group="d1e">
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1e1"><label for="d1e1"><span class="cb-time">6:00 PM</span> &mdash; Palm Tree Light Show (Deck 8)</label></div>
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1e2"><label for="d1e2"><span class="cb-time">7:30/9:00 PM</span> &mdash; World Theatre Show (book via app the night before!)</label></div>
+    <div class="cb-item" style="color:var(--marseille)"><input type="checkbox" id="d1e3"><label for="d1e3">Tonight: Book tomorrow's theater show on app before bed!</label></div>
+  </div>
+
+  <div class="comfort-tip">&#128156; If too cold: Skip port, stay onboard &mdash; peaceful ship day. Or: MuCEM museum (indoor, 5 min from port)</div>
+  <div class="notes-area">&#128221; Notes:<div class="notes-lines"></div></div>
+</div>
+
+<!-- PAGE 4: Day 2 — Genoa -->
+<div class="checklist-page day-border" style="border-left-color:var(--genoa)">
+  <div class="day-header" style="background:var(--genoa)">
+    <h2>Day 2 &mdash; Genoa, Italy</h2>
+    <div class="day-sub">Sunday, April 26 &middot; 8:00 AM &ndash; 4:00 PM &middot; Easiest port &mdash; 10 min flat walk!</div>
+  </div>
+  <div class="kit-box" style="border-color:var(--genoa)">
+    <strong>Today's Kit:</strong> 50&ndash;64&deg;F &middot; &#129509; Jacket for morning &middot; Light layer underneath &middot; Walking shoes (cobblestones near aquarium)
+  </div>
+
+  <div class="time-section time-morning"><button class="check-all-btn no-print" data-section="d2m">check all</button>&#9728;&#65039; MORNING</div>
+  <div data-group="d2m">
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2m1"><label for="d2m1"><span class="cb-time">8:00 AM</span> &mdash; Breakfast onboard (early start!)</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2m2"><label for="d2m2"><span class="cb-time">9:00 AM</span> &mdash; Walk to Genoa Aquarium (10 min flat walk from ship &mdash; easiest port!)</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2m3"><label for="d2m3"><span class="cb-time">9:30 AM</span> &mdash; Acquario di Genova &mdash; fish, sharks, dolphins, penguins! Under 3 FREE. Touch pool is toddler favorite</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2m4"><label for="d2m4"><span class="cb-time">11:30 AM</span> &mdash; Lunch near Porto Antico &mdash; try focaccia Genovese (local specialty!)</label></div>
+  </div>
+
+  <div class="time-section time-afternoon"><button class="check-all-btn no-print" data-section="d2a">check all</button>&#127780;&#65039; AFTERNOON</div>
+  <div data-group="d2a">
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2a1"><label for="d2a1"><span class="cb-time">12:30 PM</span> &mdash; Porto Antico waterfront stroll, small carousel nearby, let toddler run</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2a2"><label for="d2a2"><span class="cb-time">1:00 PM</span> &mdash; &#128164; Stroller nap &mdash; walk back to ship (10 min flat waterfront)</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2a3"><label for="d2a3"><span class="cb-time">2:00 PM</span> &mdash; Back onboard (must be aboard by 3:30 PM)</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2a4"><label for="d2a4"><span class="cb-time">2:30 PM</span> &mdash; Botanic Pool or cabin rest</label></div>
+  </div>
+
+  <div class="time-section time-evening"><button class="check-all-btn no-print" data-section="d2e">check all</button>&#127769; EVENING (Possible Gala Night #1!)</div>
+  <div data-group="d2e">
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2e1"><label for="d2e1">Check Daily Programme: is tonight Gala Night? If yes, start getting ready at 5:30 PM</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2e2"><label for="d2e2"><span class="cb-time">5:00 PM</span> &mdash; Feed toddler early at buffet</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2e3"><label for="d2e3"><span class="cb-time">6:30 PM</span> &mdash; Gala dinner (if Gala) OR smart casual dinner</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2e4"><label for="d2e4"><span class="cb-time">9:00 PM</span> &mdash; World Theatre Show (book night before!)</label></div>
+    <div class="cb-item" style="color:var(--genoa)"><input type="checkbox" id="d2e5"><label for="d2e5">Tonight: Book tomorrow's theater show on app!</label></div>
+  </div>
+
+  <div class="comfort-tip">&#128156; If toddler is tired: Skip aquarium, just stroll Porto Antico for focaccia + caf&eacute;. Aquarium is 100% indoor = great rainy day option!</div>
+  <div class="notes-area">&#128221; Notes:<div class="notes-lines"></div></div>
+</div>
+
+<!-- PAGE 5: Day 3 — Naples -->
+<div class="checklist-page day-border" style="border-left-color:var(--naples)">
+  <div class="day-header" style="background:var(--naples)">
+    <h2>Day 3 &mdash; Naples, Italy</h2>
+    <div class="day-sub">Monday, April 27 &middot; Arrives 1:00 PM &ndash; Departs 8:00 PM &middot; Warmest port!</div>
+  </div>
+  <div class="kit-box" style="border-color:var(--naples)">
+    <strong>Today's Kit:</strong> Ship morning &rarr; 63&ndash;68&deg;F afternoon &middot; Light jacket for shore &middot; Walking shoes (uneven streets) &middot; Warmest port!
+  </div>
+
+  <div class="time-section time-morning"><button class="check-all-btn no-print" data-section="d3m">check all</button>&#9728;&#65039; MORNING (SHIP &mdash; port arrives 1 PM)</div>
+  <div data-group="d3m">
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3m1"><label for="d3m1"><span class="cb-time">8:00 AM</span> &mdash; Aquapark water slides (Deck 19) &mdash; great energy burner!</label></div>
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3m2"><label for="d3m2"><span class="cb-time">10:00 AM</span> &mdash; Doremiland playtime / Mini Club LEGO</label></div>
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3m3"><label for="d3m3"><span class="cb-time">11:30 AM</span> &mdash; Early ship lunch + wind down for nap</label></div>
+  </div>
+
+  <div class="time-section time-afternoon"><button class="check-all-btn no-print" data-section="d3a">check all</button>&#127780;&#65039; AFTERNOON</div>
+  <div data-group="d3a">
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3a1"><label for="d3a1"><span class="cb-time">1:00 PM</span> &mdash; &#128164; NAP ON SHIP &mdash; don't go ashore yet! Let toddler nap 1:00-2:30 PM</label></div>
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3a2"><label for="d3a2"><span class="cb-time">2:30 PM</span> &mdash; Head ashore! Taxi to Lungomare seafront (~&euro;10-15, 5 min). Use FreeNow app!</label></div>
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3a3"><label for="d3a3"><span class="cb-time">3:00 PM</span> &mdash; Lungomare promenade walk &mdash; Vesuvius views! Gelato! Let toddler run</label></div>
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3a4"><label for="d3a4"><span class="cb-time">4:00 PM</span> &mdash; Optional: Funicular ride (&euro;1.10 pp, stroller folds, fun &ldquo;ride&rdquo; for toddler!)</label></div>
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3a5"><label for="d3a5"><span class="cb-time">5:00 PM</span> &mdash; Neapolitan pizza! Try Sorbillo or Concettina ai Tre Santi (less crowded than da Michele)</label></div>
+  </div>
+
+  <div class="time-section time-evening"><button class="check-all-btn no-print" data-section="d3e">check all</button>&#127769; EVENING</div>
+  <div data-group="d3e">
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3e1"><label for="d3e1"><span class="cb-time">6:30 PM</span> &mdash; Taxi back: &ldquo;Porto di Napoli, Terminal Crociere&rdquo; (~&euro;10-15)</label></div>
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3e2"><label for="d3e2"><span class="cb-time">7:30 PM</span> &mdash; &#9888;&#65039; BACK ON SHIP DEADLINE (departs 8 PM!)</label></div>
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3e3"><label for="d3e3"><span class="cb-time">9:00 PM</span> &mdash; World Theatre Show or Panorama Lounge</label></div>
+    <div class="cb-item" style="color:var(--naples)"><input type="checkbox" id="d3e4"><label for="d3e4">Tonight: Book tomorrow's theater show!</label></div>
+  </div>
+
+  <div class="comfort-tip">&#128156; If nap runs long: Shorter trip &mdash; just taxi to Lungomare for gelato + walk, back by 6:30 PM<br>&#9888;&#65039; Taxi safety: Use FreeNow app, insist on meter, official white taxis only</div>
+  <div class="notes-area">&#128221; Notes:<div class="notes-lines"></div></div>
+</div>
+
+<!-- PAGE 6: Day 4 — Taormina/Messina -->
+<div class="checklist-page day-border" style="border-left-color:var(--taormina)">
+  <div class="day-header" style="background:var(--taormina)">
+    <h2>Day 4 &mdash; Taormina / Messina, Sicily</h2>
+    <div class="day-sub">Tuesday, April 28 &middot; 9:00 AM &ndash; 6:00 PM &middot; Choose your adventure!</div>
+  </div>
+  <div class="kit-box" style="border-color:var(--taormina)">
+    <strong>Today's Kit:</strong> 53&ndash;68&deg;F &middot; &#129509; Light jacket for morning &middot; Layers (strip down by afternoon) &middot; Walking shoes &middot; &#9888;&#65039; BABY CARRIER for Taormina (steep hills, no stroller!)
+  </div>
+
+  <div style="border:2px solid var(--taormina); padding:6px 10px; margin-bottom:8px; font-size:10pt;">
+    <strong>&#11088; DECIDE AT BREAKFAST:</strong> Taormina or Messina?<br>
+    &rarr; <strong>TAORMINA:</strong> Stunning views, Greek Theatre, cable car. 45-min taxi each way (~&euro;70-90 RT). Adventurous!<br>
+    &rarr; <strong>MESSINA:</strong> Zero stress, flat walking, noon clock tower show, 5-min walk from ship. Relaxed!
+  </div>
+
+  <div class="time-section time-morning"><button class="check-all-btn no-print" data-section="d4m">check all</button>&#9728;&#65039; MORNING</div>
+  <div data-group="d4m">
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4m1"><label for="d4m1"><span class="cb-time">8:00 AM</span> &mdash; Breakfast + make decision: Taormina or Messina?</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4m2"><label for="d4m2"><span class="cb-time">9:00 AM</span> &mdash; Depart: TAORMINA taxi (~&euro;35 one way, 45 min, toddler sleeps) OR MESSINA 5-min walk</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4m3"><label for="d4m3"><span class="cb-time">9:30 AM</span> &mdash; Explore! TAORMINA: Corso Umberto, views, boutiques OR MESSINA: Piazza del Duomo + cathedral</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4m4"><label for="d4m4"><span class="cb-time">11:00 AM</span> &mdash; Caf&eacute; + Sicilian cannoli! Find a piazza for toddler to run</label></div>
+  </div>
+
+  <div class="time-section time-afternoon"><button class="check-all-btn no-print" data-section="d4a">check all</button>&#127780;&#65039; AFTERNOON</div>
+  <div data-group="d4a">
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4a1"><label for="d4a1"><span class="cb-time">12:00 PM</span> &mdash; MESSINA: Watch animated clock tower fire at noon!</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4a2"><label for="d4a2"><span class="cb-time">1:00 PM</span> &mdash; &#128164; Nap time &mdash; TAORMINA: taxi back (toddler sleeps 45 min!) OR MESSINA: walk back (5 min)</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4a3"><label for="d4a3"><span class="cb-time">2:30 PM</span> &mdash; Back onboard + Botanic Pool or cabin rest</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4a4"><label for="d4a4"><span class="cb-time">4:00 PM</span> &mdash; Doremiland / Mini Club LEGO / ship activities</label></div>
+  </div>
+
+  <div class="time-section time-evening"><button class="check-all-btn no-print" data-section="d4e">check all</button>&#127769; EVENING (Possible Gala Night #2 or Themed Party!)</div>
+  <div data-group="d4e">
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4e1"><label for="d4e1">Check: Gala Night? White Party? Glow Party?</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4e2"><label for="d4e2"><span class="cb-time">5:00 PM</span> &mdash; Toddler bathed + fed at buffet</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4e3"><label for="d4e3"><span class="cb-time">5:30 PM</span> &mdash; Start getting ready</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4e4"><label for="d4e4"><span class="cb-time">7:00 PM</span> &mdash; Dinner (Gala formal OR smart casual)</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4e5"><label for="d4e5"><span class="cb-time">9:00 PM</span> &mdash; World Theatre Show</label></div>
+    <div class="cb-item" style="color:var(--taormina)"><input type="checkbox" id="d4e6"><label for="d4e6"><span class="cb-time">10:30 PM</span> &mdash; Themed Party at Luna Park Arena (if you have energy!)</label></div>
+  </div>
+
+  <div class="comfort-tip">&#128156; Taormina too much? Messina is zero-stress. Or stay onboard &mdash; ship is nearly empty during port days!<br>&#128673; Cable car: Every 15 min, 3-min ride, ~&euro;3. Fold stroller. Tue-Sun 7:45 AM &ndash; 6 PM</div>
+  <div class="notes-area">&#128221; Notes:<div class="notes-lines"></div></div>
+</div>
+
+<!-- PAGE 7: Day 5 — Valletta -->
+<div class="checklist-page day-border" style="border-left-color:var(--valletta)">
+  <div class="day-header" style="background:var(--valletta)">
+    <h2>Day 5 &mdash; Valletta, Malta</h2>
+    <div class="day-sub">Wednesday, April 29 &middot; 8:00 AM &ndash; 5:00 PM &middot; Beautiful walled city</div>
+  </div>
+  <div class="kit-box" style="border-color:var(--valletta)">
+    <strong>Today's Kit:</strong> 59&ndash;68&deg;F &middot; &#129509; Light jacket for morning &middot; Comfortable shoes (cobblestone!) &middot; &#9888;&#65039; Stroller: main streets OK, side streets rough
+  </div>
+
+  <div class="time-section time-morning"><button class="check-all-btn no-print" data-section="d5m">check all</button>&#9728;&#65039; MORNING</div>
+  <div data-group="d5m">
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5m1"><label for="d5m1"><span class="cb-time">8:00 AM</span> &mdash; Breakfast onboard (pack snacks!)</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5m2"><label for="d5m2"><span class="cb-time">9:00 AM</span> &mdash; Taxi or walk to Valletta old town (taxi &euro;5-8 / walk 15 min, slight uphill)</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5m3"><label for="d5m3"><span class="cb-time">9:15 AM</span> &mdash; Barrakka Lift UP! &euro;1 each, 23 seconds, stroller fits &mdash; toddler will love it!</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5m4"><label for="d5m4"><span class="cb-time">9:30 AM</span> &mdash; Upper Barrakka Gardens &mdash; beautiful views, flat grassy area for toddler to run</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5m5"><label for="d5m5"><span class="cb-time">10:30 AM</span> &mdash; Republic Street wander &mdash; flat, stroller-friendly, boutiques + caf&eacute;s</label></div>
+  </div>
+
+  <div class="time-section time-afternoon"><button class="check-all-btn no-print" data-section="d5a">check all</button>&#127780;&#65039; AFTERNOON</div>
+  <div data-group="d5a">
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5a1"><label for="d5a1"><span class="cb-time">11:30 AM</span> &mdash; Caf&eacute; on Republic St &mdash; try Kinnie (Maltese drink) + pastizzi (local pastry)</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5a2"><label for="d5a2"><span class="cb-time">12:00 PM</span> &mdash; Watch Saluting Battery cannon fire from Upper Barrakka (FREE! Warn toddler &mdash; loud!)</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5a3"><label for="d5a3"><span class="cb-time">1:00 PM</span> &mdash; &#128164; Stroller nap &mdash; walk back to port slowly with sleeping toddler</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5a4"><label for="d5a4"><span class="cb-time">2:00 PM</span> &mdash; Back onboard (ship departs 5 PM &mdash; plenty of buffer)</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5a5"><label for="d5a5"><span class="cb-time">2:30 PM</span> &mdash; Aquapark or Botanic Pool &mdash; pools are quiet during port days!</label></div>
+  </div>
+
+  <div class="time-section time-evening"><button class="check-all-btn no-print" data-section="d5e">check all</button>&#127769; EVENING</div>
+  <div data-group="d5e">
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5e1"><label for="d5e1"><span class="cb-time">7:30/9:00 PM</span> &mdash; World Theatre Show (one of the last &mdash; don't miss!)</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5e2"><label for="d5e2">After show &mdash; Masters of the Sea pub (live guitarist, relaxed) or Panorama Lounge</label></div>
+    <div class="cb-item" style="color:var(--valletta)"><input type="checkbox" id="d5e3"><label for="d5e3">Tonight: Book tomorrow's last theater show!</label></div>
+  </div>
+
+  <div class="comfort-tip">&#128156; If tired: Skip Barrakka, just wander Republic Street + find a caf&eacute;. Zero stress, beautiful architecture<br>Optional: St. John's Co-Cathedral (stunning, free, stroller OK &mdash; keep toddler quiet 20 min)</div>
+  <div class="notes-area">&#128221; Notes:<div class="notes-lines"></div></div>
+</div>
+
+<!-- PAGE 8: Day 6 — Sea Day -->
+<div class="checklist-page day-border" style="border-left-color:var(--sea)">
+  <div class="day-header" style="background:var(--sea)">
+    <h2>Day 6 &mdash; Full Day at Sea</h2>
+    <div class="day-sub">Thursday, April 30 &middot; Onboard all day &middot; Pack tonight &mdash; suitcases out by 11 PM!</div>
+  </div>
+  <div class="kit-box" style="border-color:var(--sea)">
+    <strong>Today's Kit:</strong> 60&ndash;70&deg;F &middot; Swimsuit + cover-up &middot; &#129509; Warm layer between water slides &middot; Smart casual for farewell dinner &middot; Sunscreen!
+  </div>
+
+  <div class="time-section time-morning"><button class="check-all-btn no-print" data-section="d6m">check all</button>&#9728;&#65039; MORNING</div>
+  <div data-group="d6m">
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6m1"><label for="d6m1"><span class="cb-time">8:00 AM</span> &mdash; Leisurely breakfast (no rush today!)</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6m2"><label for="d6m2"><span class="cb-time">8:30 AM</span> &mdash; Start packing suitcases (disembarkation tomorrow). Leave out Day 7 clothes</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6m3"><label for="d6m3"><span class="cb-time">9:30 AM</span> &mdash; Doremiland / Mini Club LEGO (Deck 20) &mdash; last play session!</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6m4"><label for="d6m4"><span class="cb-time">10:30 AM</span> &mdash; Aquapark water slides &mdash; BEST time (warmest part of cruise!)</label></div>
+  </div>
+
+  <div class="time-section time-afternoon"><button class="check-all-btn no-print" data-section="d6a">check all</button>&#127780;&#65039; AFTERNOON</div>
+  <div data-group="d6a">
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6a1"><label for="d6a1"><span class="cb-time">1:00 PM</span> &mdash; &#128164; NAP &mdash; cabin or stroller on Deck 8 promenade</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6a2"><label for="d6a2"><span class="cb-time">1:30 PM</span> &mdash; Parents' break! Zen Pool (adults only) OR spa OR quiet lunch</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6a3"><label for="d6a3"><span class="cb-time">3:00 PM</span> &mdash; Afternoon activity: trivia, dance class, craft with toddler, pool party</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6a4"><label for="d6a4"><span class="cb-time">4:30 PM</span> &mdash; Put packed suitcases outside cabin door (collected by 11 PM tonight)</label></div>
+  </div>
+
+  <div class="time-section time-evening"><button class="check-all-btn no-print" data-section="d6e">check all</button>&#127769; EVENING (Last Big Night!)</div>
+  <div data-group="d6e">
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6e1"><label for="d6e1"><span class="cb-time">5:30 PM</span> &mdash; Happy Dinner: kids served first with performers, then staff picks up toddler</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6e2"><label for="d6e2"><span class="cb-time">7:00 PM</span> &mdash; &#129346; Farewell dinner &mdash; make it special! (Best outfit tonight)</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6e3"><label for="d6e3"><span class="cb-time">9:00 PM</span> &mdash; Last World Theatre Show</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6e4"><label for="d6e4"><span class="cb-time">10:30 PM</span> &mdash; Farewell party at Luna Park Arena (if you have energy!)</label></div>
+    <div class="cb-item" style="color:var(--sea)"><input type="checkbox" id="d6e5"><label for="d6e5">Suitcases outside door by 11 PM!</label></div>
+  </div>
+
+  <div class="comfort-tip">&#128156; Too tired for late night? In bed by 10 PM after theater is perfectly valid &mdash; big disembark day tomorrow!</div>
+  <div class="notes-area">&#128221; Notes:<div class="notes-lines"></div></div>
+</div>
+
+<!-- PAGE 9: Day 7 — Disembarkation -->
+<div class="checklist-page day-border" style="border-left-color:var(--disembark)">
+  <div class="day-header" style="background:var(--disembark)">
+    <h2>Day 7 &mdash; Barcelona: Disembarkation</h2>
+    <div class="day-sub">Friday, May 1 &middot; Ship arrives 8:00 AM &middot; Bon voyage!</div>
+  </div>
+  <div class="kit-box" style="border-color:var(--disembark)">
+    <strong>Today's Kit:</strong> 50&ndash;52&deg;F morning &middot; Jacket &middot; Comfortable travel clothes &middot; Carry-on with essentials
+  </div>
+
+  <div class="time-section time-morning"><button class="check-all-btn no-print" data-section="d7m">check all</button>&#9728;&#65039; MORNING</div>
+  <div data-group="d7m">
+    <div class="cb-item" style="color:var(--disembark)"><input type="checkbox" id="d7m1"><label for="d7m1"><span class="cb-time">6:30 AM</span> &mdash; Wake up, final cabin check (drawers, safe, bathroom, under bed)</label></div>
+    <div class="cb-item" style="color:var(--disembark)"><input type="checkbox" id="d7m2"><label for="d7m2"><span class="cb-time">7:00 AM</span> &mdash; Breakfast at buffet (last meal onboard!)</label></div>
+    <div class="cb-item" style="color:var(--disembark)"><input type="checkbox" id="d7m3"><label for="d7m3"><span class="cb-time">8:00 AM</span> &mdash; Ship arrives Barcelona</label></div>
+    <div class="cb-item" style="color:var(--disembark)"><input type="checkbox" id="d7m4"><label for="d7m4"><span class="cb-time">8:30&ndash;10:00 AM</span> &mdash; Disembark (follow assigned group/time from Daily Programme)</label></div>
+    <div class="cb-item" style="color:var(--disembark)"><input type="checkbox" id="d7m5"><label for="d7m5">Collect luggage at terminal</label></div>
+    <div class="cb-item" style="color:var(--disembark)"><input type="checkbox" id="d7m6"><label for="d7m6">Taxi to airport/hotel (~&euro;15-25)</label></div>
+  </div>
+
+  <div class="notes-area" style="margin-top:20px">&#128221; Notes:<div class="notes-lines" style="height:80px"></div></div>
+</div>
+
+<!-- PAGE 10: Packing Checklist -->
+<div class="checklist-page">
+  <div class="day-header" style="background:#333">
+    <h2>Packing Checklist</h2>
+    <div class="day-sub">Check off as you pack &middot; 7 nights, 5 ports, 2 galas</div>
+  </div>
+
+  <div class="pack-grid">
+    <div class="pack-category">
+      <h4>&#129509; Jackets &amp; Outerwear</h4>
+      <div class="cb-item"><input type="checkbox" id="p1"><label for="p1">Light jacket &times; 2 (for ALL mornings + evenings)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p2"><label for="p2">Packable rain jacket</label></div>
+      <div class="cb-item"><input type="checkbox" id="p3"><label for="p3">Smart blazer (for 2 Gala Nights)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p4"><label for="p4">Warm scarf (Marseille morning = 47&deg;F!)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p5"><label for="p5">Light cardigan &times; 2 (theater AC is cold!)</label></div>
+    </div>
+
+    <div class="pack-category">
+      <h4>&#128087; Evenings &amp; Dining</h4>
+      <div class="cb-item"><input type="checkbox" id="p6"><label for="p6">2 Gala Night outfits</label></div>
+      <div class="cb-item"><input type="checkbox" id="p7"><label for="p7">5 smart-casual evening outfits</label></div>
+      <div class="cb-item"><input type="checkbox" id="p8"><label for="p8">Dress shoes or smart sandals</label></div>
+      <div class="cb-item"><input type="checkbox" id="p9"><label for="p9">White outfit (for White Party!)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p10"><label for="p10">Comfortable closed-toe shoes for dining</label></div>
+    </div>
+
+    <div class="pack-category">
+      <h4>&#129649; Daywear &amp; Shore</h4>
+      <div class="cb-item"><input type="checkbox" id="p11"><label for="p11">Walking shoes &times; 2 pairs</label></div>
+      <div class="cb-item"><input type="checkbox" id="p12"><label for="p12">Jeans/trousers &times; 3</label></div>
+      <div class="cb-item"><input type="checkbox" id="p13"><label for="p13">Long-sleeve tops &times; 4</label></div>
+      <div class="cb-item"><input type="checkbox" id="p14"><label for="p14">Short-sleeve tops &times; 3</label></div>
+      <div class="cb-item"><input type="checkbox" id="p15"><label for="p15">Sundress or smart casual dress</label></div>
+      <div class="cb-item"><input type="checkbox" id="p16"><label for="p16">Small daypack for excursions</label></div>
+    </div>
+
+    <div class="pack-category">
+      <h4>&#127946; Pool &amp; Aquapark</h4>
+      <div class="cb-item"><input type="checkbox" id="p17"><label for="p17">Swimsuits &times; 2 each</label></div>
+      <div class="cb-item"><input type="checkbox" id="p18"><label for="p18">Cover-up / beach dress</label></div>
+      <div class="cb-item"><input type="checkbox" id="p19"><label for="p19">Flip flops / pool sandals</label></div>
+      <div class="cb-item"><input type="checkbox" id="p20"><label for="p20">High-SPF sunscreen</label></div>
+      <div class="cb-item"><input type="checkbox" id="p21"><label for="p21">Waterproof phone pouch</label></div>
+    </div>
+
+    <div class="pack-category">
+      <h4>&#128118; Toddler Essentials</h4>
+      <div class="cb-item"><input type="checkbox" id="p22"><label for="p22">Toddler swimsuit &times; 2 + rash guard + swim hat</label></div>
+      <div class="cb-item"><input type="checkbox" id="p23"><label for="p23">Warm fleece + baby jacket &times; 2</label></div>
+      <div class="cb-item"><input type="checkbox" id="p24"><label for="p24">Toddler walking shoes + sandals</label></div>
+      <div class="cb-item"><input type="checkbox" id="p25"><label for="p25">Compact stroller (essential every day!)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p26"><label for="p26">Snacks &times; MANY (fruit pouches, crackers, raisins)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p27"><label for="p27">Toddler sunscreen SPF50+</label></div>
+      <div class="cb-item"><input type="checkbox" id="p28"><label for="p28">Travel sound machine for naps</label></div>
+      <div class="cb-item"><input type="checkbox" id="p29"><label for="p29">Comfort toy / blanket for cabin nap</label></div>
+      <div class="cb-item"><input type="checkbox" id="p30"><label for="p30">Baby carrier (for Taormina hills!)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p31"><label for="p31">Change of clothes &times; 5</label></div>
+    </div>
+
+    <div class="pack-category dont-pack">
+      <h4>&#128683; Don't Pack (Ship Provides FREE)</h4>
+      <div class="cb-item"><input type="checkbox" id="p32" checked disabled><label for="p32">Crib &mdash; Chicco provides free</label></div>
+      <div class="cb-item"><input type="checkbox" id="p33" checked disabled><label for="p33">Bottle warmer &mdash; free at reception</label></div>
+      <div class="cb-item"><input type="checkbox" id="p34" checked disabled><label for="p34">High chairs &mdash; in all restaurants</label></div>
+      <div class="cb-item"><input type="checkbox" id="p35" checked disabled><label for="p35">Baby shampoo &mdash; Chicco products at Baby Club</label></div>
+    </div>
+
+    <div class="pack-category">
+      <h4>&#128138; Health &amp; Meds</h4>
+      <div class="cb-item"><input type="checkbox" id="p36"><label for="p36">Seasickness bands/tablets</label></div>
+      <div class="cb-item"><input type="checkbox" id="p37"><label for="p37">Toddler pain reliever</label></div>
+      <div class="cb-item"><input type="checkbox" id="p38"><label for="p38">Allergy medication</label></div>
+      <div class="cb-item"><input type="checkbox" id="p39"><label for="p39">After-sun lotion</label></div>
+      <div class="cb-item"><input type="checkbox" id="p40"><label for="p40">Small first aid kit</label></div>
+      <div class="cb-item"><input type="checkbox" id="p41"><label for="p41">Prescription medication (original packaging!)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p42"><label for="p42">Travel insurance docs (printed + digital)</label></div>
+    </div>
+
+    <div class="pack-category">
+      <h4>&#128241; Tech &amp; Documents</h4>
+      <div class="cb-item"><input type="checkbox" id="p43"><label for="p43">EU power adapters (Type C/F) &times; 2</label></div>
+      <div class="cb-item"><input type="checkbox" id="p44"><label for="p44">Phone + chargers + portable battery bank</label></div>
+      <div class="cb-item"><input type="checkbox" id="p45"><label for="p45">MSC for You app (pre-downloaded!)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p46"><label for="p46">Passports (all 3) + copies on phone</label></div>
+      <div class="cb-item"><input type="checkbox" id="p47"><label for="p47">Booking confirmation (screenshot)</label></div>
+      <div class="cb-item"><input type="checkbox" id="p48"><label for="p48">Travel insurance card</label></div>
+      <div class="cb-item"><input type="checkbox" id="p49"><label for="p49">Camera / GoPro</label></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 11: Quick Reference Card -->
+<div class="checklist-page">
+  <div class="day-header" style="background:#333">
+    <h2>Quick Reference Card</h2>
+    <div class="day-sub">Keep this page handy &middot; All ports at a glance</div>
+  </div>
+
+  <table class="ref-table">
+    <thead>
+      <tr>
+        <th>Port</th>
+        <th>Date</th>
+        <th>Ship Times</th>
+        <th>Taxi / Transport</th>
+        <th>Key Activity</th>
+        <th>Back By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="port-dot" style="background:var(--barcelona)"></span>Barcelona</td>
+        <td>Apr 24</td>
+        <td>Board 2 PM</td>
+        <td>Taxi &euro;15-25 to port</td>
+        <td>Sail-away + Palm Tree Show</td>
+        <td>N/A</td>
+      </tr>
+      <tr>
+        <td><span class="port-dot" style="background:var(--marseille)"></span>Marseille</td>
+        <td>Apr 25</td>
+        <td>7AM &ndash; 6PM</td>
+        <td>FREE shuttle or taxi &euro;12-18</td>
+        <td>Old Port + Carousel</td>
+        <td>5:00 PM</td>
+      </tr>
+      <tr>
+        <td><span class="port-dot" style="background:var(--genoa)"></span>Genoa</td>
+        <td>Apr 26</td>
+        <td>8AM &ndash; 4PM</td>
+        <td>10 min flat walk!</td>
+        <td>Aquarium (under 3 FREE)</td>
+        <td>3:30 PM</td>
+      </tr>
+      <tr>
+        <td><span class="port-dot" style="background:var(--naples)"></span>Naples</td>
+        <td>Apr 27</td>
+        <td>1PM &ndash; 8PM</td>
+        <td>Taxi &euro;10-15 (FreeNow app)</td>
+        <td>Lungomare + Pizza + Gelato</td>
+        <td>7:30 PM</td>
+      </tr>
+      <tr>
+        <td><span class="port-dot" style="background:var(--taormina)"></span>Taormina</td>
+        <td>Apr 28</td>
+        <td>9AM &ndash; 6PM</td>
+        <td>Messina: walk / Taormina: taxi &euro;70-90</td>
+        <td>Clock tower or Greek Theatre</td>
+        <td>5:00 PM</td>
+      </tr>
+      <tr>
+        <td><span class="port-dot" style="background:var(--valletta)"></span>Valletta</td>
+        <td>Apr 29</td>
+        <td>8AM &ndash; 5PM</td>
+        <td>Taxi &euro;5-8 or walk 15 min</td>
+        <td>Barrakka Lift + Gardens</td>
+        <td>4:00 PM</td>
+      </tr>
+      <tr>
+        <td><span class="port-dot" style="background:var(--sea)"></span>At Sea</td>
+        <td>Apr 30</td>
+        <td>Full day</td>
+        <td>Onboard!</td>
+        <td>Aquapark + Doremiland</td>
+        <td>N/A</td>
+      </tr>
+      <tr>
+        <td><span class="port-dot" style="background:var(--disembark)"></span>Barcelona</td>
+        <td>May 1</td>
+        <td>Arrive 8AM</td>
+        <td>Taxi to airport</td>
+        <td>Disembark</td>
+        <td>&mdash;</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="emergency-box">
+    <strong>&#128680; Quick Info</strong><br>
+    Ship: <strong>MSC World Europa</strong> &middot;
+    Kids Club: <strong>Deck 20</strong> &middot;
+    Aquapark: <strong>Deck 19</strong> &middot;
+    Reception: <strong>Deck 5</strong> &middot;
+    Buffet (Les Dunes): <strong>Deck 16</strong> &middot;
+    Promenade: <strong>Deck 8</strong>
+  </div>
+
+  <div style="margin-top:18px; padding:12px; border:1.5px solid #bbb; font-size:9.5pt;">
+    <strong>&#128161; Helpful Reminders</strong><br>
+    <div class="cb-item"><input type="checkbox" id="r1"><label for="r1">Every night: open MSC app and book tomorrow's theater show</label></div>
+    <div class="cb-item"><input type="checkbox" id="r2"><label for="r2">Every morning: check Daily Programme slipped under door</label></div>
+    <div class="cb-item"><input type="checkbox" id="r3"><label for="r3">Set phone alarm for &ldquo;back on ship&rdquo; time (1 hour before deadline)</label></div>
+    <div class="cb-item"><input type="checkbox" id="r4"><label for="r4">Toddler nap = 1:00 PM every day (anchor your schedule around it)</label></div>
+    <div class="cb-item"><input type="checkbox" id="r5"><label for="r5">If overwhelmed: skip the plan, order room service, rest. The ship is the vacation.</label></div>
+  </div>
+
+  <div class="notes-area" style="margin-top:14px">&#128221; Trip Notes:<div class="notes-lines" style="height:80px"></div></div>
+
+  <div style="text-align:center; margin-top:16px; font-size:9pt; color:#999;">
+    MSC World Europa Family Cruise Checklist v2.0 &middot; April 24 &ndash; May 1, 2026 &middot; Have an amazing trip! &#9875;
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='msc-cruise-checks-v2';
+  // Restore saved checkbox states
+  try{
+    var saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+    Object.keys(saved).forEach(function(id){
+      var el=document.getElementById(id);
+      if(el&&!el.disabled) el.checked=saved[id];
+    });
+  }catch(e){}
+  // Save on change
+  document.addEventListener('change',function(e){
+    if(e.target.type!=='checkbox'||e.target.disabled) return;
+    try{
+      var saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+      saved[e.target.id]=e.target.checked;
+      localStorage.setItem(KEY,JSON.stringify(saved));
+    }catch(e){}
+  });
+  // Check-all buttons
+  document.querySelectorAll('.check-all-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var sec=btn.getAttribute('data-section');
+      var grp=document.querySelector('[data-group="'+sec+'"]');
+      if(!grp) return;
+      var boxes=grp.querySelectorAll('input[type="checkbox"]');
+      var allChecked=[].every.call(boxes,function(b){return b.checked;});
+      boxes.forEach(function(b){b.checked=!allChecked; b.dispatchEvent(new Event('change',{bubbles:true}));});
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSC World Europa — Family Cruise Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito Sans', sans-serif;
+  color: #1a1a1a;
+  background: #f8f7f4;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: 'Nunito', sans-serif; }
+
+/* ── Hero ── */
+.hero {
+  background: linear-gradient(135deg, #1a6fa8 0%, #0f8a78 50%, #e07b1a 100%);
+  color: #fff;
+  text-align: center;
+  padding: 48px 24px 40px;
+}
+.hero-title {
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.hero-subtitle {
+  font-size: 16px;
+  opacity: 0.92;
+  font-weight: 400;
+  margin-bottom: 24px;
+}
+
+/* Countdown */
+.countdown-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  opacity: 0.8;
+  margin-bottom: 10px;
+}
+.countdown {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.countdown-box {
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(4px);
+  border-radius: 10px;
+  padding: 10px 16px;
+  min-width: 70px;
+  text-align: center;
+}
+.countdown-num {
+  font-family: 'Nunito', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.countdown-unit {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  opacity: 0.85;
+}
+.bon-voyage {
+  font-size: 32px;
+  font-weight: 900;
+  margin-bottom: 20px;
+}
+
+/* Date line */
+.date-line {
+  font-size: 14px;
+  opacity: 0.88;
+  margin-bottom: 16px;
+}
+
+/* Port badges */
+.port-badges {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.port-badge {
+  background: rgba(255,255,255,0.22);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── Guide Cards Section ── */
+.cards-section {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 36px 20px 48px;
+}
+.cards-heading {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin-bottom: 24px;
+}
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.guide-card {
+  display: block;
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px 24px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  border-top: 4px solid var(--card-color);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+.guide-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+.guide-card:active {
+  transform: translateY(-1px);
+}
+.card-emoji {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+.card-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.card-desc {
+  font-size: 15px;
+  color: #666;
+  line-height: 1.45;
+}
+
+/* ── Footer ── */
+.footer {
+  text-align: center;
+  padding: 0 20px 36px;
+  font-size: 13px;
+  color: #999;
+}
+
+/* ── Mobile ── */
+@media (max-width: 640px) {
+  .hero { padding: 36px 16px 32px; }
+  .hero-title { font-size: 26px; }
+  .hero-subtitle { font-size: 14px; margin-bottom: 18px; }
+  .countdown-box { padding: 8px 12px; min-width: 60px; }
+  .countdown-num { font-size: 22px; }
+  .port-badge { font-size: 11px; padding: 3px 10px; }
+  .cards-section { padding: 28px 16px 36px; }
+  .cards-heading { font-size: 19px; margin-bottom: 18px; }
+  .guide-card { padding: 22px 18px; }
+  .card-emoji { font-size: 34px; }
+  .card-title { font-size: 18px; }
+  .card-desc { font-size: 14px; }
+}
+
+/* ── Print ── */
+@media print {
+  .hero { background: #1a6fa8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .guide-card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero">
+  <h1 class="hero-title">MSC World Europa</h1>
+  <p class="hero-subtitle">Aniruth, Jill &amp; AJ's Cruise Adventure</p>
+
+  <div id="countdown-container">
+    <div class="countdown-label">Sailing In</div>
+    <div class="countdown" id="countdown">
+      <div class="countdown-box"><div class="countdown-num" id="cd-days">--</div><div class="countdown-unit">Days</div></div>
+      <div class="countdown-box"><div class="countdown-num" id="cd-hours">--</div><div class="countdown-unit">Hours</div></div>
+      <div class="countdown-box"><div class="countdown-num" id="cd-mins">--</div><div class="countdown-unit">Min</div></div>
+      <div class="countdown-box"><div class="countdown-num" id="cd-secs">--</div><div class="countdown-unit">Sec</div></div>
+    </div>
+  </div>
+
+  <p class="date-line">Apr 24 – May 1, 2026 · Barcelona Roundtrip · 7 Nights</p>
+
+  <div class="port-badges">
+    <span class="port-badge">🇪🇸 Barcelona</span>
+    <span class="port-badge">🇫🇷 Marseille</span>
+    <span class="port-badge">🇮🇹 Genoa</span>
+    <span class="port-badge">🇮🇹 Naples</span>
+    <span class="port-badge">🇮🇹 Taormina</span>
+    <span class="port-badge">🇲🇹 Valletta</span>
+    <span class="port-badge">🌊 Sea Day</span>
+  </div>
+</section>
+
+<!-- ═══════════ GUIDE CARDS ═══════════ -->
+<section class="cards-section">
+  <h2 class="cards-heading">Choose Your View</h2>
+  <div class="cards-grid">
+
+    <a href="guide.html" class="guide-card" style="--card-color:#1a6fa8">
+      <div class="card-emoji">📖</div>
+      <div class="card-title">Full Guide</div>
+      <div class="card-desc">Planning ahead? Everything day-by-day</div>
+    </a>
+
+    <a href="dashboard.html" class="guide-card" style="--card-color:#0f8a78">
+      <div class="card-emoji">📊</div>
+      <div class="card-title">Dashboard</div>
+      <div class="card-desc">Quick overview with priorities &amp; countdown</div>
+    </a>
+
+    <a href="cards.html" class="guide-card" style="--card-color:#c63680">
+      <div class="card-emoji">🃏</div>
+      <div class="card-title">Calm Cards</div>
+      <div class="card-desc">On the ship? One thing at a time</div>
+    </a>
+
+    <a href="checklist.html" class="guide-card" style="--card-color:#c59500">
+      <div class="card-emoji">✅</div>
+      <div class="card-title">Checklist</div>
+      <div class="card-desc">Print it out &amp; check things off</div>
+    </a>
+
+  </div>
+</section>
+
+<footer class="footer">Made with ❤️ for our Mediterranean adventure</footer>
+
+<script>
+(function() {
+  var target = new Date('2026-04-24T14:00:00+02:00').getTime();
+  var container = document.getElementById('countdown-container');
+  var days = document.getElementById('cd-days');
+  var hours = document.getElementById('cd-hours');
+  var mins = document.getElementById('cd-mins');
+  var secs = document.getElementById('cd-secs');
+
+  function pad(n) { return n < 10 ? '0' + n : n; }
+
+  function update() {
+    var now = Date.now();
+    var diff = target - now;
+    if (diff <= 0) {
+      // Replace countdown with bon voyage message using safe DOM methods
+      while (container.firstChild) { container.removeChild(container.firstChild); }
+      var msg = document.createElement('div');
+      msg.className = 'bon-voyage';
+      msg.textContent = 'Bon Voyage! \uD83D\uDEA2';
+      container.appendChild(msg);
+      return;
+    }
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    var s = Math.floor((diff % 60000) / 1000);
+    days.textContent = d;
+    hours.textContent = pad(h);
+    mins.textContent = pad(m);
+    secs.textContent = pad(s);
+  }
+
+  update();
+  setInterval(update, 1000);
+})();
+</script>
+</body>
+</html>

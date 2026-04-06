@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSC World Europa — Family Cruise Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:    #1a6fa8;
+    --teal:    #0f8a78;
+    --orange:  #e07b1a;
+    --amber:   #c59500;
+    --purple:  #7042b2;
+    --pink:    #c63680;
+    --sea:     #0075a2;
+    --green:   #2e7d32;
+    --red:     #c0392b;
+    --gray:    #555;
+    --light:   #f8f7f4;
+    --white:   #ffffff;
+    --text:    #1a1a1a;
+    --muted:   #666;
+    --border:  #ddd;
+    --font:    'Nunito', sans-serif;
+    --body:    'Nunito Sans', sans-serif;
+    --radius:  12px;
+    --radius-sm: 8px;
+    --shadow:  0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 4px 24px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 140px; }
+  body {
+    font-family: var(--body);
+    font-size: 15px;
+    color: var(--text);
+    background: var(--light);
+    line-height: 1.6;
+  }
+
+  /* ─── HEADER ─── */
+  .page-header {
+    background: linear-gradient(135deg, #1a3a6a 0%, #0f6b8a 50%, #0d5e6e 100%);
+    color: white;
+    padding: 20px 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 110;
+  }
+  .page-header-left h1 { font-family: var(--font); font-size: 22px; font-weight: 900; line-height: 1.15; }
+  .page-header-left p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+  .header-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hbadge {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font);
+  }
+  .print-btn {
+    background: white;
+    color: #1a3a6a;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: var(--font);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .print-btn:hover { background: #e8f0fe; }
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+
+  /* ─── TIMELINE STRIP ─── */
+  .timeline-strip {
+    display: flex;
+    position: sticky;
+    top: 76px;
+    background: white;
+    z-index: 100;
+    padding: 8px 12px;
+    gap: 4px;
+    overflow-x: auto;
+    border-bottom: 2px solid #e0e0e0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .tl-block {
+    flex: 1;
+    min-width: 85px;
+    padding: 7px 6px;
+    border-radius: 8px;
+    background: var(--day-color);
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    font-family: var(--font);
+    font-size: 11px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    line-height: 1.3;
+  }
+  .tl-block:hover { transform: scale(1.03); }
+  .tl-block.active { box-shadow: 0 0 0 3px white, 0 0 0 5px var(--day-color); transform: scale(1.05); }
+  .tl-emoji { font-size: 16px; }
+  .tl-day { font-weight: 900; font-size: 11px; }
+  .tl-port { font-weight: 700; font-size: 10px; opacity: 0.9; }
+  .tl-temp { font-size: 10px; opacity: 0.8; }
+
+  /* ─── STICKY DAY PILL ─── */
+  .sticky-day-pill {
+    position: fixed;
+    top: 130px;
+    right: 16px;
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 800;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sticky-day-pill.visible { opacity: 1; }
+
+  /* ─── MAIN ─── */
+  .main { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  /* ─── EXPAND/COLLAPSE BAR ─── */
+  .expand-bar {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-bottom: 16px;
+  }
+  .expand-btn {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .expand-btn:hover { background: #f0f0f0; }
+
+  /* ─── COUNTDOWN CHECKLIST ─── */
+  .countdown-section {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .countdown-title {
+    font-family: var(--font);
+    font-weight: 900;
+    font-size: 18px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .countdown-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .countdown-group-title {
+    font-family: var(--font);
+    font-weight: 900;
+    font-size: 13px;
+    margin: 14px 0 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .cg-red { background: #fce4ec; color: #b71c1c; }
+  .cg-orange { background: #fff3e0; color: #bf360c; }
+  .cg-yellow { background: #fffde7; color: #5a4000; }
+  .cg-green { background: #e8f5e9; color: #1b5e20; }
+  .check-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 14px;
+  }
+  .check-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--blue);
+    flex-shrink: 0;
+  }
+  .check-item.checked label { text-decoration: line-through; color: #999; }
+
+  /* ─── DAY SECTION + ACCORDION ─── */
+  .day-section { margin-bottom: 8px; scroll-margin-top: 140px; }
+  .day-accordion-header {
+    width: 100%;
+    padding: 14px 18px;
+    border: none;
+    background: var(--day-color);
+    color: white;
+    font-family: var(--font);
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: var(--radius);
+    margin-bottom: 0;
+    text-align: left;
+    transition: border-radius 0.2s;
+  }
+  .day-accordion-header.open { border-radius: var(--radius) var(--radius) 0 0; }
+  .day-accordion-header .arrow { margin-left: auto; font-size: 14px; transition: transform 0.2s; }
+  .day-accordion-header .day-date { font-size: 12px; font-weight: 600; opacity: 0.85; margin-left: 4px; }
+  .day-accordion-header .day-temp { font-size: 11px; opacity: 0.8; margin-left: auto; margin-right: 8px; }
+  .day-accordion-body {
+    display: none;
+    padding: 16px 18px;
+    background: white;
+    border-radius: 0 0 var(--radius) var(--radius);
+    border: 1px solid #e0e0e0;
+    border-top: none;
+    margin-bottom: 8px;
+  }
+  .day-accordion-body.open { display: block; }
+
+  /* ─── IYRNE BOX ─── */
+  .iyrne-box {
+    background: linear-gradient(135deg, #fff8e1, #fffde7);
+    border: 2px solid #f9a825;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .iyrne-title {
+    font-family: var(--font);
+    font-weight: 900;
+    font-size: 15px;
+    color: #e65100;
+    margin-bottom: 6px;
+  }
+  .iyrne-box ul { padding-left: 18px; margin: 0; }
+  .iyrne-box li { font-size: 14px; font-weight: 600; margin-bottom: 5px; line-height: 1.4; }
+
+  /* ─── PRIORITY BADGES ─── */
+  .priorities { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .priority-badge {
+    color: white;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: var(--font);
+  }
+
+  /* ─── WEATHER STRIP ─── */
+  .weather-strip {
+    background: #f5f5f5;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  /* ─── TIME BLOCKS ─── */
+  .time-block { border-radius: 10px; margin-bottom: 12px; overflow: hidden; border: 1px solid #f0f0f0; }
+  .time-block-header { padding: 7px 14px; font-family: var(--font); font-weight: 900; font-size: 13px; }
+  .time-block.morning .time-block-header { background: #fff8e1; color: #5a4000; }
+  .time-block.afternoon .time-block-header { background: #e3f2fd; color: #0d47a1; }
+  .time-block.evening .time-block-header { background: #e8eaf6; color: #1a237e; }
+  .time-item {
+    padding: 7px 14px;
+    border-bottom: 1px solid #f5f5f5;
+    font-size: 13.5px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .time-item:last-child { border-bottom: none; }
+  .ti-time { font-family: var(--font); font-weight: 800; min-width: 76px; flex-shrink: 0; }
+  .ti-detail { color: var(--muted); font-size: 12px; display: block; margin-top: 1px; }
+  .time-item.nap { background: #e8f5e9; font-weight: 700; }
+  .time-item.critical { background: #fff3cd; font-weight: 700; border-left: 4px solid #f9a825; }
+
+  /* ─── BACKUP SECTION ─── */
+  .backup-section { margin-top: 12px; }
+  .backup-section details {
+    border: 2px dashed var(--purple);
+    border-radius: var(--radius-sm);
+    background: #f9f4ff;
+    overflow: hidden;
+  }
+  .backup-section summary {
+    padding: 10px 14px;
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--purple);
+    cursor: pointer;
+    list-style: none;
+  }
+  .backup-section summary::-webkit-details-marker { display: none; }
+  .backup-section details[open] summary { border-bottom: 1px solid #e0d0f0; }
+  .backup-section ul { padding: 10px 14px 10px 30px; }
+  .backup-section li { font-size: 13px; color: #444; margin-bottom: 3px; }
+
+  /* ─── EVENING BOX ─── */
+  .evening-box {
+    border: 2px solid #3949ab;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin: 12px 0;
+    background: #e8eaf6;
+  }
+  .evening-box .ev-title { font-family: var(--font); font-weight: 800; color: #1a237e; font-size: 13px; margin-bottom: 6px; }
+  .ev-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 5px; font-size: 13px; }
+  .ev-badge { background: #3949ab; color: white; border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 800; white-space: nowrap; font-family: var(--font); flex-shrink: 0; }
+  .ev-badge.free { background: var(--teal); }
+  .ev-clothing { background: #fffde7; border: 1px solid #e0c060; border-radius: var(--radius-sm); padding: 6px 10px; margin-top: 6px; font-size: 12px; }
+
+  /* ─── DECISION TREE ─── */
+  .decision-tree {
+    border: 2px solid var(--pink);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 14px 0;
+    background: #fce4ec;
+  }
+  .dt-question { font-family: var(--font); font-weight: 900; font-size: 17px; text-align: center; margin-bottom: 10px; }
+  .dt-branches { display: flex; gap: 10px; margin-bottom: 10px; }
+  .dt-branch-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px solid var(--pink);
+    background: white;
+    cursor: pointer;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .dt-branch-btn:hover { transform: scale(1.02); }
+  .dt-branch-btn.active { box-shadow: 0 0 0 3px rgba(198,54,128,0.3); background: #fce4ec; }
+  .dt-branch-btn small { display: block; font-weight: 400; font-size: 11px; margin-top: 4px; color: var(--muted); }
+  .dt-content { background: white; border-radius: var(--radius-sm); padding: 14px; margin-top: 8px; }
+
+  /* ─── STROLLER ALERT ─── */
+  .stroller-alert {
+    background: #fff3cd;
+    border: 2px solid #e09b00;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 10px 0;
+  }
+
+  /* ─── ALERT BOXES ─── */
+  .alert {
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .alert-icon { font-size: 16px; flex-shrink: 0; }
+  .alert.yellow { background: #fff8e1; border-left: 4px solid var(--amber); }
+  .alert.green  { background: #e8f5e9; border-left: 4px solid var(--green); }
+  .alert.blue   { background: #e3f2fd; border-left: 4px solid var(--blue);  }
+  .alert.red    { background: #fce4ec; border-left: 4px solid var(--red);   }
+
+  /* ─── PACKING + QUICK REF ACCORDION ─── */
+  .ref-accordion { margin-top: 24px; }
+  .ref-accordion-header {
+    width: 100%;
+    padding: 14px 18px;
+    border: none;
+    background: #1a3a6a;
+    color: white;
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: var(--radius);
+    margin-bottom: 0;
+    text-align: left;
+  }
+  .ref-accordion-header.open { border-radius: var(--radius) var(--radius) 0 0; }
+  .ref-accordion-header .arrow { margin-left: auto; }
+  .ref-accordion-body {
+    display: none;
+    padding: 16px 18px;
+    background: white;
+    border-radius: 0 0 var(--radius) var(--radius);
+    border: 1px solid #e0e0e0;
+    border-top: none;
+    margin-bottom: 12px;
+  }
+  .ref-accordion-body.open { display: block; }
+
+  .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .pack-card { background: var(--light); border-radius: var(--radius-sm); padding: 14px 16px; }
+  .pack-card h4 { font-family: var(--font); font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .pack-card ul { padding-left: 16px; }
+  .pack-card li { font-size: 12.5px; margin-bottom: 3px; color: #444; }
+
+  .quick-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: white; border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 16px; }
+  .quick-table th { background: #1a3a6a; color: white; padding: 8px 10px; font-family: var(--font); font-size: 11px; text-align: left; }
+  .quick-table td { padding: 7px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  .quick-table tr:last-child td { border-bottom: none; }
+  .quick-table tr:nth-child(even) td { background: #f9f9f9; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+  .section-header { font-family: var(--font); font-size: 15px; font-weight: 900; color: var(--text); margin: 18px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .section-header::after { content: ''; flex: 1; height: 2px; background: #e0e0e0; }
+
+  /* ─── PRINT ─── */
+  @media print {
+    .timeline-strip, .sticky-day-pill, .no-print, .expand-bar { display: none !important; }
+    .page-header { position: static; }
+    .day-accordion-body { display: block !important; }
+    .ref-accordion-body { display: block !important; }
+    .day-accordion-header { border-radius: var(--radius) !important; }
+    .ref-accordion-header { border-radius: var(--radius) !important; }
+    .day-section { page-break-before: always; }
+    .day-section:first-of-type { page-break-before: avoid; }
+    .dt-content { display: block !important; }
+    body { font-size: 12px; background: white; }
+    .main { max-width: 100%; }
+    @page { margin: 1.5cm; size: A4; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .page-header { padding: 14px 12px 10px; }
+    .page-header-left h1 { font-size: 18px; }
+    .timeline-strip { padding: 6px 8px; top: 66px; }
+    .tl-block { min-width: 65px; font-size: 10px; padding: 5px 4px; }
+    .tl-emoji { font-size: 14px; }
+    .main { padding: 12px 10px 40px; }
+    .dt-branches { flex-direction: column; }
+    .priorities { flex-direction: column; }
+    .day-accordion-header { font-size: 14px; padding: 12px 14px; }
+    .pack-grid { grid-template-columns: 1fr; }
+    html { scroll-padding-top: 120px; }
+    .day-section { scroll-margin-top: 120px; }
+    .sticky-day-pill { top: 110px; }
+  }
+.home-link {
+  display: inline-block;
+  padding: 8px 16px;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 13px;
+  color: #1a6fa8;
+  text-decoration: none;
+  background: #f0f4f8;
+  border-radius: 6px;
+  margin: 10px 10px 0;
+}
+.home-link:hover { background: #dce6f0; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="home-link no-print">← Back to Guide Menu</a>
+
+<!-- ─── STICKY HEADER ─── -->
+<header class="page-header">
+  <div class="page-header-left">
+    <h1>⚓ MSC World Europa — Family Cruise Dashboard</h1>
+    <p>Apr 24 – May 1, 2026 · Barcelona Roundtrip · 7 Nights</p>
+  </div>
+  <div class="header-right">
+    <div class="header-badges">
+      <span class="hbadge">😴 Nap: 1:00–2:30 PM</span>
+      <span class="hbadge">🧥 Jacket ≤62°F</span>
+      <span class="hbadge">📱 Book shows night before!</span>
+    </div>
+    <button class="print-btn no-print" onclick="window.print()">🖨️ Print PDF</button>
+  </div>
+</header>
+
+<!-- ─── TIMELINE STRIP ─── -->
+<nav class="timeline-strip no-print" id="timelineStrip">
+  <a href="#day0" class="tl-block" style="--day-color:#1a6fa8" data-day="day0">
+    <span class="tl-emoji">🛳️</span>
+    <span class="tl-day">Day 0</span>
+    <span class="tl-port">Barcelona</span>
+    <span class="tl-temp">66°F</span>
+  </a>
+  <a href="#day1" class="tl-block" style="--day-color:#e07b1a" data-day="day1">
+    <span class="tl-emoji">🇫🇷</span>
+    <span class="tl-day">Day 1</span>
+    <span class="tl-port">Marseille</span>
+    <span class="tl-temp">65°F</span>
+  </a>
+  <a href="#day2" class="tl-block" style="--day-color:#0f8a78" data-day="day2">
+    <span class="tl-emoji">🇮🇹</span>
+    <span class="tl-day">Day 2</span>
+    <span class="tl-port">Genoa</span>
+    <span class="tl-temp">64°F</span>
+  </a>
+  <a href="#day3" class="tl-block" style="--day-color:#c59500" data-day="day3">
+    <span class="tl-emoji">🍕</span>
+    <span class="tl-day">Day 3</span>
+    <span class="tl-port">Naples</span>
+    <span class="tl-temp">68°F</span>
+  </a>
+  <a href="#day4" class="tl-block" style="--day-color:#c63680" data-day="day4">
+    <span class="tl-emoji">🌋</span>
+    <span class="tl-day">Day 4</span>
+    <span class="tl-port">Taormina</span>
+    <span class="tl-temp">68°F</span>
+  </a>
+  <a href="#day5" class="tl-block" style="--day-color:#7042b2" data-day="day5">
+    <span class="tl-emoji">🏰</span>
+    <span class="tl-day">Day 5</span>
+    <span class="tl-port">Valletta</span>
+    <span class="tl-temp">68°F</span>
+  </a>
+  <a href="#day6" class="tl-block" style="--day-color:#0075a2" data-day="day6">
+    <span class="tl-emoji">🌊</span>
+    <span class="tl-day">Day 6</span>
+    <span class="tl-port">Sea Day</span>
+    <span class="tl-temp">70°F</span>
+  </a>
+  <a href="#day7" class="tl-block" style="--day-color:#555" data-day="day7">
+    <span class="tl-emoji">🏠</span>
+    <span class="tl-day">Day 7</span>
+    <span class="tl-port">Home</span>
+    <span class="tl-temp">52°F</span>
+  </a>
+</nav>
+
+<!-- ─── STICKY DAY PILL ─── -->
+<div class="sticky-day-pill" id="dayPill"></div>
+
+<main class="main">
+
+<!-- ─── EXPAND / COLLAPSE BAR ─── -->
+<div class="expand-bar no-print">
+  <button class="expand-btn" onclick="expandAll()">+ Expand All</button>
+  <button class="expand-btn" onclick="collapseAll()">- Collapse All</button>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- PRE-TRIP COUNTDOWN CHECKLIST            -->
+<!-- ════════════════════════════════════════ -->
+<div class="countdown-section">
+  <div class="countdown-title">✅ Pre-Trip Countdown Checklist</div>
+  <div class="countdown-subtitle">Check items off as you go — progress saves automatically</div>
+
+  <div class="countdown-group-title cg-green">2+ Weeks Before (by Apr 10)</div>
+  <div class="check-item" id="ci-1"><input type="checkbox" id="chk-app"><label for="chk-app">📱 Download MSC for You app — create account, link booking number</label></div>
+  <div class="check-item" id="ci-2"><input type="checkbox" id="chk-aquarium"><label for="chk-aquarium">🦈 Book Genoa Aquarium online at acquariodigenova.it (Under 3 FREE, ~€17 child 3+, ~€25 adult)</label></div>
+  <div class="check-item" id="ci-3"><input type="checkbox" id="chk-checkin"><label for="chk-checkin">✅ Online check-in at MSC website — upload passport photos, health forms</label></div>
+  <div class="check-item" id="ci-4"><input type="checkbox" id="chk-bank"><label for="chk-bank">🏦 Notify bank of travel dates (Italy, France, Malta, Spain)</label></div>
+  <div class="check-item" id="ci-5"><input type="checkbox" id="chk-chicco"><label for="chk-chicco">🍼 Note: Request FREE Chicco crib + bottle warmer at check-in (no pre-booking needed)</label></div>
+
+  <div class="countdown-group-title cg-yellow">1 Week Before (by Apr 17)</div>
+  <div class="check-item" id="ci-6"><input type="checkbox" id="chk-insurance"><label for="chk-insurance">🛡️ Confirm travel insurance is active — print card + save digital copy</label></div>
+  <div class="check-item" id="ci-7"><input type="checkbox" id="chk-print"><label for="chk-print">🖨️ Print this guide and pack in carry-on bag</label></div>
+  <div class="check-item" id="ci-8"><input type="checkbox" id="chk-pack"><label for="chk-pack">🧳 Pack suitcases per packing list (see bottom of page)</label></div>
+  <div class="check-item" id="ci-9"><input type="checkbox" id="chk-bookrest"><label for="chk-bookrest">🍽️ Pre-book restaurants + shows on MSC app once onboard (reminder for Day 0)</label></div>
+
+  <div class="countdown-group-title cg-orange">Day Before (Apr 23)</div>
+  <div class="check-item" id="ci-10"><input type="checkbox" id="chk-charge"><label for="chk-charge">🔋 Charge all devices — phones, tablets, portable battery bank, camera</label></div>
+  <div class="check-item" id="ci-11"><input type="checkbox" id="chk-screenshot"><label for="chk-screenshot">📸 Screenshot booking confirmation + save to phone</label></div>
+  <div class="check-item" id="ci-12"><input type="checkbox" id="chk-clothes"><label for="chk-clothes">👕 Set out Day 1 clothes + carry-on essentials</label></div>
+  <div class="check-item" id="ci-13"><input type="checkbox" id="chk-snacks"><label for="chk-snacks">🍪 Pack toddler snacks for embarkation day travel</label></div>
+
+  <div class="countdown-group-title cg-red">Morning of (Apr 24)</div>
+  <div class="check-item" id="ci-14"><input type="checkbox" id="chk-passports"><label for="chk-passports">🛂 Passports (all 3!) in carry-on</label></div>
+  <div class="check-item" id="ci-15"><input type="checkbox" id="chk-guide"><label for="chk-guide">📋 This printed guide in bag</label></div>
+  <div class="check-item" id="ci-16"><input type="checkbox" id="chk-toy"><label for="chk-toy">🧸 Comfort toy + blanket for toddler</label></div>
+  <div class="check-item" id="ci-17"><input type="checkbox" id="chk-wallet"><label for="chk-wallet">💳 Wallet + cards + cash (Euros)</label></div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- DAY 0 — BARCELONA EMBARKATION          -->
+<!-- ════════════════════════════════════════ -->
+<section class="day-section" id="day0" style="--day-color:#1a6fa8;">
+  <button class="day-accordion-header" style="background:#1a6fa8" onclick="toggleDay('day0')">
+    🛳️ Day 0 — Barcelona: Embarkation
+    <span class="day-date">[Apr 24]</span>
+    <span class="day-temp">66°F</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="day-accordion-body">
+
+    <div class="iyrne-box">
+      <div class="iyrne-title">⚡ If You Read Nothing Else</div>
+      <ul>
+        <li>Board from 2 PM at Barcelona Terminal F — have passport + health forms ready</li>
+        <li>FIRST THING on ship: Open MSC app → book restaurants, shows, kids club, spa</li>
+        <li>Sail-away at 6 PM from deck — bring jacket (52°F!) + catch Palm Tree Light Show at 6:15 PM</li>
+      </ul>
+    </div>
+
+    <div class="priorities">
+      <span class="priority-badge" style="background:#1a6fa8">1. Book everything on app at 3:30 PM</span>
+      <span class="priority-badge" style="background:#c59500">2. Request FREE Chicco crib at reception</span>
+      <span class="priority-badge" style="background:#c63680">3. Jacket for sail-away deck</span>
+    </div>
+
+    <div class="weather-strip">
+      🌅 Morning: 50–52°F (jacket!) · ☀️ Afternoon: 62–66°F · 🌙 Evening: 52–55°F (jacket for deck!)<br>
+      👗 Walking shoes, smart casual for dinner, jacket for morning + sail-away
+    </div>
+
+    <div class="time-block morning">
+      <div class="time-block-header">☀️ Morning</div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">9:00 AM</span><div>Check out of hotel + grab breakfast<span class="ti-detail">Barcelona Cruise Terminal (Terminal A/B)</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">10:30 AM</span><div>Taxi to port (~€15–25, 15–20 min)<span class="ti-detail">All Barcelona taxis stroller-friendly. No car seat required in taxis under Spanish law.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">11:00 AM</span><div>Maremàgnum — let toddler run + burn energy<span class="ti-detail">Port plaza or Maremàgnum mall nearby</span></div></div>
+      <div class="time-item nap"><span class="ti-time" style="color:#1a6fa8">12:30 PM</span><div>😴 Stroller nap while you grab lunch<span class="ti-detail">3 hrs active (9–12) → nap in stroller</span></div></div>
+    </div>
+
+    <div class="time-block afternoon">
+      <div class="time-block-header">🌤️ Afternoon</div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">2:00 PM</span><div>Board ship! Passport + health forms ready<span class="ti-detail">Terminal F — stroller goes right through security</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">2:30 PM</span><div>Cabin setup — request FREE Chicco crib + bottle warmer<span class="ti-detail">At reception desk or via MSC app. Free backup stroller also available if yours breaks.</span></div></div>
+      <div class="time-item critical"><span class="ti-time" style="color:#1a6fa8">3:30 PM</span><div>⚡ BOOK on MSC app: restaurants, shows, kids club, spa<span class="ti-detail">DO THIS FIRST — popular slots fill fast! Also check kiosks near elevators.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">4:00 PM</span><div>Aquapark (Deck 19) + Doremiland peek (Deck 20)<span class="ti-detail">Register for Mini Club LEGO (ages 3-11) at kids club desk. Water play area — bring swimsuit!</span></div></div>
+    </div>
+
+    <div class="time-block evening">
+      <div class="time-block-header">🌙 Evening</div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">5:30 PM</span><div>Early dinner at Les Dunes buffet (smart casual)<span class="ti-detail">High chairs available. Best time to avoid dinner rush.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">6:00 PM</span><div>⛵ Sail-away from Barcelona! Go to deck for views<span class="ti-detail">Grab a blanket — it's 52–55°F on deck!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">6:15 PM</span><div>🌴 Palm Tree Light Show — Promenade Deck 8 aft<span class="ti-detail">Beautiful for kids — not to be missed! ~10 min.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#1a6fa8">8:30 PM</span><div>😴 Toddler bedtime → one parent enjoys evening<span class="ti-detail">Luna Park Arena (DJ/party) or Masters of the Sea pub. World Theatre shows at 7:30, 9:00, 10:30 PM (book via app, FREE). Or in-cabin babysitting (~€25-30, book at reception).</span></div></div>
+    </div>
+
+    <div class="backup-section">
+      <details>
+        <summary>💜 Feeling overwhelmed? Here's Plan B</summary>
+        <ul>
+          <li>Skip sail-away — order room service, unpack at your own pace</li>
+          <li>Skip theater — watch from Panorama Lounge aft Deck 6/7 (quieter, no reservation)</li>
+          <li>In-cabin movies on ship TV if toddler won't sleep</li>
+          <li>Botanic Pool (Deck 19, heated indoor) for a quiet swim if toddler sleeps and one adult is free</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- DAY 1 — MARSEILLE                       -->
+<!-- ════════════════════════════════════════ -->
+<section class="day-section" id="day1" style="--day-color:#e07b1a;">
+  <button class="day-accordion-header" style="background:#e07b1a" onclick="toggleDay('day1')">
+    🇫🇷 Day 1 — Marseille, France
+    <span class="day-date">[Apr 25 · 7 AM–6 PM]</span>
+    <span class="day-temp">65°F</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="day-accordion-body">
+
+    <div class="iyrne-box">
+      <div class="iyrne-title">⚡ If You Read Nothing Else</div>
+      <ul>
+        <li>FREE MSC shuttle every 20 min to Old Port — or taxi €12–18 (10 min)</li>
+        <li>🧥 JACKET REQUIRED all morning (47–52°F!) — coldest port of the trip</li>
+        <li>Carousel at Old Port for toddler + back to ship by 1 PM for stroller nap</li>
+      </ul>
+    </div>
+
+    <div class="priorities">
+      <span class="priority-badge" style="background:#e07b1a">1. Jacket for morning (47°F!)</span>
+      <span class="priority-badge" style="background:#0f8a78">2. FREE shuttle or taxi to Old Port</span>
+      <span class="priority-badge" style="background:#7042b2">3. Book tonight's theater on app</span>
+    </div>
+
+    <div class="weather-strip">
+      🌬️ Morning (8–11): 47–52°F 🧥 COLD! · ⛅ Afternoon (12–3): 60–65°F · 🌙 Back onboard: 55–58°F<br>
+      👗 Jacket + scarf + warm layer, jeans, walking shoes. Toddler: puffer jacket + hat + mittens in morning
+    </div>
+
+    <div class="alert blue" style="margin-bottom:12px;"><span class="alert-icon">🚌</span><div><strong>FREE shuttle to Old Port!</strong> MSC shuttle every 20 min from terminal to Joliette/Old Port (9 AM–5 PM, 15–20 min). Or taxi ~€12–18 (10 min, more direct). French taxis: stroller fits in trunk. No car seat required for toddlers in French taxis.</div></div>
+
+    <div class="time-block morning">
+      <div class="time-block-header">☀️ Morning</div>
+      <div class="time-item"><span class="ti-time" style="color:#e07b1a">7:00 AM</span><div>Breakfast onboard — buffet Deck 16<span class="ti-detail">Eat well + pack toddler snacks for the morning</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#e07b1a">8:30 AM</span><div>Taxi from port to Old Port (Vieux-Port)<span class="ti-detail">~10 min, €12–18. Say "Vieux-Port, s'il vous plait."</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#e07b1a">9:00 AM</span><div>🎠 Old Port walk + Carousel!<span class="ti-detail">Stroller-friendly flat area. Carousel at Quai du Port (€2–4). Fully flat promenade.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#e07b1a">10:00 AM</span><div>☕ Cafe stop — warm drinks + croissant for toddler<span class="ti-detail">Plenty of cafes along Quai de Rive Neuve. It's chilly!</span></div></div>
+    </div>
+
+    <div class="time-block afternoon">
+      <div class="time-block-header">🌤️ Afternoon</div>
+      <div class="time-item"><span class="ti-time" style="color:#e07b1a">10:30 AM</span><div>Continue strolling Old Port — let toddler run on open plaza<span class="ti-detail">Supervised running space is plentiful near the ferries</span></div></div>
+      <div class="time-item nap"><span class="ti-time" style="color:#e07b1a">1:00 PM</span><div>😴 Stroller nap — walk or taxi back<span class="ti-detail">3 hrs active (9–12) = nap time! Walk him in stroller or taxi back (~€12–18). Say "Terminal Croisieres Marseille."</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#e07b1a">2:30 PM</span><div>Back onboard — Botanic Pool (heated indoor, Deck 19) or cabin nap<span class="ti-detail">Good wind-down time</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#e07b1a">5:30 PM</span><div>Early dinner (main dining room, smart casual)<span class="ti-detail">Call ahead if toddler needs high chair</span></div></div>
+    </div>
+
+    <div class="time-block evening">
+      <div class="time-block-header">🌙 Evening — Night 1 at Sea</div>
+      <div class="time-item"><span class="ti-time" style="color:#e07b1a">6:00 PM</span><div>🌴 Palm Tree Light Show — Deck 8 Promenade<span class="ti-detail">Catch it before dinner — toddler approved!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#e07b1a">9:00 PM</span><div>🎭 World Theatre Show (FREE, book via app night before)<span class="ti-detail">Shows at 7:30, 9:00, 10:30 PM. One parent goes to 9 PM show while other does bedtime. Swap for 10:30 if both want to go. Arrive 15 min early. ~45–55 min show.</span></div></div>
+    </div>
+
+    <div class="evening-box">
+      <div class="ev-title">👗 Evening Outfit</div>
+      <div class="ev-clothing">Smart casual (no shorts) · Nice jeans/chinos + collared shirt or blouse · Cardigan for theater's cold AC · <em>Check if this is Gala Night — if so: dress/suit required for main dining room.</em></div>
+    </div>
+
+    <div class="backup-section">
+      <details>
+        <summary>💜 Feeling overwhelmed? Here's Plan B</summary>
+        <ul>
+          <li>If weather too cold (below 47°F feels harsh with toddler): skip port entirely, enjoy peaceful ship day</li>
+          <li>Instead of Old Port: MuCEM museum (large indoor/outdoor, stroller-friendly) — 5 min walk from port</li>
+          <li>If taxi line is long: FREE MSC shuttle runs every 20 min — fold stroller at bus steps</li>
+          <li>Evening: Panorama Lounge aft Deck 6/7 — relaxed seating, no booking, good views</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- DAY 2 — GENOA                           -->
+<!-- ════════════════════════════════════════ -->
+<section class="day-section" id="day2" style="--day-color:#0f8a78;">
+  <button class="day-accordion-header" style="background:#0f8a78" onclick="toggleDay('day2')">
+    🇮🇹 Day 2 — Genoa, Italy
+    <span class="day-date">[Apr 26 · 8 AM–4 PM]</span>
+    <span class="day-temp">64°F</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="day-accordion-body">
+
+    <div class="iyrne-box">
+      <div class="iyrne-title">⚡ If You Read Nothing Else</div>
+      <ul>
+        <li>Easiest port! Aquarium is 10-min flat walk from ship — no taxi needed</li>
+        <li>Under 3 = FREE entry. Book tickets online at acquariodigenova.it</li>
+        <li>Must be back onboard by 3:30 PM (short port day — ship departs 4 PM)</li>
+      </ul>
+    </div>
+
+    <div class="priorities">
+      <span class="priority-badge" style="background:#0f8a78">1. Pre-booked aquarium tickets</span>
+      <span class="priority-badge" style="background:#c0392b">2. Back onboard by 3:30 PM</span>
+      <span class="priority-badge" style="background:#7042b2">3. Check if tonight is Gala Night</span>
+    </div>
+
+    <div class="weather-strip">
+      🌬️ Morning (8–11): 50–54°F 🧥 · 🌤️ Afternoon (12–2): 59–64°F · Ship by 3 PM<br>
+      👗 Jacket for morning (remove by noon), walking shoes (cobblestones near aquarium). Toddler: warm fleece + jacket AM
+    </div>
+
+    <div class="time-block morning">
+      <div class="time-block-header">☀️ Morning</div>
+      <div class="time-item"><span class="ti-time" style="color:#0f8a78">8:00 AM</span><div>Breakfast onboard — buffet opens ~6:30 AM<span class="ti-detail">Pack snacks for toddler</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0f8a78">9:00 AM</span><div>Walk to Genoa Aquarium — 10 min flat walk!<span class="ti-detail">From Terminal Ponte dei Mille, follow Porto Antico waterfront. Fully paved, stroller-perfect.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0f8a78">9:30 AM</span><div>🦈 Acquario di Genova — 1.5–2 hrs<span class="ti-detail">Opens 9:30 AM. Pre-book online! Under 3 FREE, ~€17 child 3+, ~€25 adult. Strollers allowed throughout. Touch pool + penguins = toddler favorites.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0f8a78">11:30 AM</span><div>🍕 Lunch near Porto Antico<span class="ti-detail">Cafes + pizzerias 5 min from aquarium. Try focaccia Genovese! Stroller-friendly outdoor seating.</span></div></div>
+    </div>
+
+    <div class="time-block afternoon">
+      <div class="time-block-header">🌤️ Afternoon</div>
+      <div class="time-item"><span class="ti-time" style="color:#0f8a78">12:30 PM</span><div>Porto Antico waterfront stroll + small carousel<span class="ti-detail">Let toddler run and burn energy for 30 min</span></div></div>
+      <div class="time-item nap"><span class="ti-time" style="color:#0f8a78">1:00 PM</span><div>😴 Stroller nap — walk back to ship (10 min flat)<span class="ti-detail">Or grab a cafe seat while toddler naps in stroller</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0f8a78">2:00 PM</span><div>Back onboard — must be aboard by 3:30 PM<span class="ti-detail">Easy walk back, no rush</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0f8a78">2:30 PM</span><div>Botanic Pool (heated indoor, Deck 19) or cabin rest<span class="ti-detail">Perfect quiet time while toddler finishes nap</span></div></div>
+    </div>
+
+    <div class="time-block evening">
+      <div class="time-block-header">🌙 Evening — Possible Gala Night #1</div>
+      <div class="time-item"><span class="ti-time" style="color:#0f8a78">5:00 PM</span><div>Feed toddler early. Start getting ready if Gala Night.<span class="ti-detail">Check Daily Programme in cabin or on app (posted Day 1). If Gala: dinner at 6:30 PM → Show at 9 PM.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0f8a78">9:00 PM</span><div>🎭 World Theatre Show (FREE, book via app)<span class="ti-detail">7:30, 9:00, or 10:30 PM. Pairs beautifully with Gala dinner first.</span></div></div>
+    </div>
+
+    <div class="evening-box">
+      <div class="ev-title">👗 Evening Outfit</div>
+      <div class="ev-clothing">
+        <strong>IF GALA NIGHT:</strong> Wife: Dress or cocktail trousers + smart top + heels/smart flats · Aniruth: Dark trousers + collared shirt + blazer (suit ideal, tie optional) · Toddler: cute outfit for photos!<br>
+        <strong>IF CASUAL:</strong> Smart casual — nice jeans/trousers + blouse or collared shirt. No shorts in dining room.
+      </div>
+    </div>
+
+    <div class="backup-section">
+      <details>
+        <summary>💜 Feeling overwhelmed? Here's Plan B</summary>
+        <ul>
+          <li>Skip aquarium if toddler tired — walk Old Port area + local focaccia cafe, back by 11:30 AM</li>
+          <li>If rainy: aquarium is 100% indoor — actually a great rainy day plan!</li>
+          <li>Portofino is 30 km south — beautiful but too complex with toddler. Save for future trip!</li>
+          <li>If Gala Night feels like too much: eat at buffet (no dress code) + casual lounge instead</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- DAY 3 — NAPLES                          -->
+<!-- ════════════════════════════════════════ -->
+<section class="day-section" id="day3" style="--day-color:#c59500;">
+  <button class="day-accordion-header" style="background:#c59500" onclick="toggleDay('day3')">
+    🍕 Day 3 — Naples, Italy
+    <span class="day-date">[Apr 27 · 1 PM–8 PM]</span>
+    <span class="day-temp">68°F</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="day-accordion-body">
+
+    <div class="iyrne-box">
+      <div class="iyrne-title">⚡ If You Read Nothing Else</div>
+      <ul>
+        <li>Ship arrives 1 PM — let toddler NAP FIRST (1:00–2:30 PM), go ashore at 2:30 PM</li>
+        <li>Use FreeNow app for taxis — insist on meter, official white taxis only</li>
+        <li>Must be back by 7:30 PM (ship departs 8 PM!)</li>
+      </ul>
+    </div>
+
+    <div class="priorities">
+      <span class="priority-badge" style="background:#c59500">1. Nap first, ashore at 2:30 PM</span>
+      <span class="priority-badge" style="background:#c0392b">2. FreeNow app for taxis</span>
+      <span class="priority-badge" style="background:#1a6fa8">3. Back by 7:30 PM!</span>
+    </div>
+
+    <div class="weather-strip">
+      🛳️ Morning: Ship day (Aquapark!) · 🌤️ Afternoon (1–6): 63–68°F · 🌙 Evening: 58–62°F<br>
+      👗 Morning: swimsuit for ship. Shore: light jacket + comfy walking shoes (Naples has uneven streets). Warmest port!
+    </div>
+
+    <div class="alert yellow" style="margin-bottom:10px;"><span class="alert-icon">🚖</span><div><strong>Naples taxi safety:</strong> Use <strong>FreeNow app</strong> (shows fare upfront). If hailing: insist on <strong>meter</strong>, official white taxis only. Avoid anyone approaching offering rides at port. Set fare port → Lungomare ~€10–15.</div></div>
+
+    <div class="time-block morning">
+      <div class="time-block-header">☀️ Morning — Ship Activities!</div>
+      <div class="time-item"><span class="ti-time" style="color:#c59500">8:00 AM</span><div>🏊 Aquapark morning — Deck 19 water slides<span class="ti-detail">Great 3-hr activity window! Swimsuit + sunscreen.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#c59500">10:00 AM</span><div>🎮 Doremiland playtime (Deck 19)<span class="ti-detail">Drop-in play with Chicco toys. Toddler runs, plays, burns energy indoors.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#c59500">11:30 AM</span><div>Early ship lunch + toddler wind-down<span class="ti-detail">Head to buffet by 11:30. Wind down so he's ready to nap.</span></div></div>
+    </div>
+
+    <div class="time-block afternoon">
+      <div class="time-block-header">🌤️ Afternoon — Naples!</div>
+      <div class="time-item nap"><span class="ti-time" style="color:#c59500">1:00 PM</span><div>😴 NAP ON SHIP — Don't go ashore yet!<span class="ti-detail">Cabin nap 1:00–2:30 PM. Ship is quiet during port arrival. One parent rests too.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#c59500">2:30 PM</span><div>🚖 Head ashore! Taxi to Lungomare<span class="ti-detail">~€10–15 from port, 5 min drive. Fresh and rested!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#c59500">3:00 PM</span><div>🌊 Lungomare promenade walk + gelato<span class="ti-detail">Flat, wide seafront. Views of Vesuvius! Let toddler run in open areas.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#c59500">4:00 PM</span><div>🚡 Funicular (optional) — €1.10 pp, up Vomero hill<span class="ti-detail">Great views, fun "ride" for toddler. Stroller fits (fold it). ~15 min up and back.</span></div></div>
+    </div>
+
+    <div class="time-block evening">
+      <div class="time-block-header">🌙 Evening</div>
+      <div class="time-item"><span class="ti-time" style="color:#c59500">5:00 PM</span><div>🍕 Neapolitan pizza — Lungomare area<span class="ti-detail">Try Sorbillo Lievito Madre or Concettina ai Tre Santi (less-crowded than Da Michele). Quick in and out.</span></div></div>
+      <div class="time-item critical"><span class="ti-time" style="color:#c59500">6:30 PM</span><div>🚖 Taxi back to port — "Porto di Napoli, Terminal Crociere"<span class="ti-detail">Budget €10–15. MUST be back by 7:30 PM — give buffer!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#c59500">9:00 PM</span><div>🎭 World Theatre Show or Panorama Lounge<span class="ti-detail">Theatre: 9 or 10:30 PM (book night before). Panorama Lounge: no booking, "Rock Evolution" or "Big Band at Sea." Elixir Mixology Bar for cocktails + DJ if you just want to decompress.</span></div></div>
+    </div>
+
+    <div class="evening-box">
+      <div class="ev-title">👗 Evening Outfit</div>
+      <div class="ev-clothing">Smart casual — you've had a busy shore day, keep it comfortable. Nice jeans + smart top. Blazer if heading to theater. Cardigan essential for AC.</div>
+    </div>
+
+    <div class="backup-section">
+      <details>
+        <summary>💜 Feeling overwhelmed? Here's Plan B</summary>
+        <ul>
+          <li>If nap runs long (to 3 PM): shorter trip — just taxi to Lungomare for gelato + quick walk, back by 6:30 PM</li>
+          <li>If toddler is cranky post-nap: skip Naples entirely, stay onboard — pool + dinner + early theater is a great ship day</li>
+          <li>Pompeii is 30 min away but NOT recommended with toddler (long ruins walk, hot, uneven ground)</li>
+          <li>Elixir Bar or Masters of the Sea pub for a low-key evening</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- DAY 4 — TAORMINA / MESSINA              -->
+<!-- ════════════════════════════════════════ -->
+<section class="day-section" id="day4" style="--day-color:#c63680;">
+  <button class="day-accordion-header" style="background:#c63680" onclick="toggleDay('day4')">
+    🌋 Day 4 — Taormina / Messina, Sicily
+    <span class="day-date">[Apr 28 · 9 AM–6 PM]</span>
+    <span class="day-temp">68°F</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="day-accordion-body">
+
+    <div class="iyrne-box">
+      <div class="iyrne-title">⚡ If You Read Nothing Else</div>
+      <ul>
+        <li>Ship docks at MESSINA — Taormina is 45 min away by taxi (~€70–90 round trip)</li>
+        <li>Choose at breakfast: Taormina (adventurous) or Messina (relaxed) — see decision tree below</li>
+        <li>⚠️ Baby carrier for Taormina — stroller won't work on steep hills!</li>
+      </ul>
+    </div>
+
+    <div class="priorities">
+      <span class="priority-badge" style="background:#c63680">1. Decide: Taormina or Messina</span>
+      <span class="priority-badge" style="background:#c59500">2. Baby carrier if Taormina</span>
+      <span class="priority-badge" style="background:#7042b2">3. Check for Gala/White Party tonight</span>
+    </div>
+
+    <div class="weather-strip">
+      🌬️ Morning (9–11): 53–58°F 🧥 · ☀️ Afternoon (12–3): 63–68°F warm in sun! · 🌤️ Return: 58–62°F<br>
+      👗 Light jacket + layers (strip down by afternoon), comfy walking shoes, sunscreen for afternoon
+    </div>
+
+    <div class="stroller-alert">
+      🚼 <strong>Stroller Alert:</strong> Taormina has STEEP hills and stairs. <strong>Use baby carrier instead!</strong> Stroller stays on the ship. Messina is flat and stroller-friendly.
+    </div>
+
+    <!-- DECISION TREE -->
+    <div class="decision-tree" id="day4-decision">
+      <div class="dt-question">🤔 Taormina or Messina?</div>
+      <div class="dt-branches">
+        <button class="dt-branch-btn" onclick="showBranch('day4','taormina')">
+          🌋 Taormina — Adventure Mode
+          <small>45-min taxi, stunning views, Greek Theatre, cable car</small>
+        </button>
+        <button class="dt-branch-btn" onclick="showBranch('day4','messina')">
+          🏛️ Messina — Chill Mode
+          <small>5-min walk, flat city, noon clock tower, zero stress</small>
+        </button>
+      </div>
+
+      <div class="dt-content" id="day4-taormina" style="display:none">
+        <div class="alert blue" style="margin-bottom:10px;"><span class="alert-icon">🚖</span><div><strong>Getting there:</strong> Private taxi from Messina port ~€70–90 round trip (shared cost = great value). Or bus from Messina station: €5 each way, 1 hr. Toddler sleeps on the ride — arrives refreshed!</div></div>
+        <div class="alert yellow" style="margin-bottom:10px;"><span class="alert-icon">🚡</span><div><strong>Cable car (Funivia):</strong> Every 15 min, 3-min ride between town and Mazzaro Beach. Tue–Sun 7:45 AM–6:00 PM. ~€3 one-way. Stroller must be folded. Great fun for toddler + stunning views!</div></div>
+
+        <div class="time-block morning">
+          <div class="time-block-header">☀️ Morning — Taormina Route</div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">8:00 AM</span><div>Breakfast + confirm taxi<span class="ti-detail">Book taxi at port. ~€35 one way, ~45 min ride.</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">9:00 AM</span><div>🚖 Taxi to Taormina — toddler naps on ride!<span class="ti-detail">45 min of peace. Bring snacks + comfort toy.</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">9:45 AM</span><div>🏛️ Corso Umberto (main street) — flat walkway<span class="ti-detail">Beautiful views, boutiques. Greek Theatre entrance nearby (stroller-accessible entry, but some steps — use baby carrier for last bit). Views absolutely worth it!</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">11:00 AM</span><div>☕ Cafe + Sicilian cannoli for toddler<span class="ti-detail">Lovely cafes with outdoor seating. Find a piazza for running.</span></div></div>
+        </div>
+
+        <div class="time-block afternoon">
+          <div class="time-block-header">🌤️ Afternoon</div>
+          <div class="time-item nap"><span class="ti-time" style="color:#c63680">12:45 PM</span><div>😴 Book taxi for return — toddler sleeps the whole 45 min ride!<span class="ti-detail">Perfect nap timing. Back at ship by ~1:30 PM.</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">2:30 PM</span><div>Back onboard — Botanic Pool or cabin downtime<span class="ti-detail">You'll be back early enough for a relaxed afternoon</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">4:00 PM</span><div>🎮 Doremiland / mini golf / ship explore<span class="ti-detail">Fresh after nap — good energy for ship activities</span></div></div>
+        </div>
+      </div>
+
+      <div class="dt-content" id="day4-messina" style="display:none">
+        <div class="time-block morning">
+          <div class="time-block-header">☀️ Morning — Messina Route</div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">8:00 AM</span><div>Breakfast onboard<span class="ti-detail">No rush — Messina is a 5-min walk from port!</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">9:00 AM</span><div>🚶 Walk to Messina city center (5 min)<span class="ti-detail">Flat, easy walk from port. Stroller-perfect.</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">9:30 AM</span><div>🏛️ Piazza del Duomo — cathedral + clock tower<span class="ti-detail">Animated clock tower fires at NOON — time your morning around it! Beautiful piazza for toddler running.</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">11:00 AM</span><div>☕ Cafe + Sicilian cannoli for toddler<span class="ti-detail">Lovely cafes with outdoor seating. Zero stress.</span></div></div>
+        </div>
+
+        <div class="time-block afternoon">
+          <div class="time-block-header">🌤️ Afternoon</div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">12:00 PM</span><div>🕐 Watch the noon clock tower show!<span class="ti-detail">Animated astronomical clock — toddler will love it. Warn him it's loud!</span></div></div>
+          <div class="time-item nap"><span class="ti-time" style="color:#c63680">1:00 PM</span><div>😴 Walk back to ship (5 min), nap in stroller or cabin<span class="ti-detail">Easy return, no taxi needed</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">2:30 PM</span><div>Botanic Pool or cabin downtime<span class="ti-detail">Relaxed afternoon</span></div></div>
+          <div class="time-item"><span class="ti-time" style="color:#c63680">4:00 PM</span><div>🎮 Doremiland / ping pong / mini golf<span class="ti-detail">Fresh after nap — good energy</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="time-block evening">
+      <div class="time-block-header">🌙 Evening — Possible Gala Night #2 or Themed Party</div>
+      <div class="time-item"><span class="ti-time" style="color:#c63680">5:00 PM</span><div>Feed toddler early. Start getting ready if Gala/Party Night.<span class="ti-detail">Night 4 or 5 is likely second Gala Night. Check Daily Programme. Also: White Party, Glow Party, or 90s Night possible at Luna Park Arena!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#c63680">7:00 PM</span><div>Dinner (Gala or smart casual)<span class="ti-detail">If White Party: wear all white — fun outfit, great photos!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#c63680">9:00 PM</span><div>🎭 World Theatre Show + Themed Party at 10:30 PM+<span class="ti-detail">You can do both! Theatre first, party after. Luna Park Arena — no booking needed.</span></div></div>
+    </div>
+
+    <div class="evening-box">
+      <div class="ev-title">👗 Evening Outfit</div>
+      <div class="ev-clothing">
+        <strong>If White Party:</strong> Wear all white — a fun, easy outfit! Great photos. Casual or dressed up.<br>
+        <strong>If Gala:</strong> Dress/suit. Start getting ready 5:30 PM. Toddler bathed/fed by 5 PM. Dinner 7 PM, show/party 9:30 PM.
+      </div>
+    </div>
+
+    <div class="backup-section">
+      <details>
+        <summary>💜 Feeling overwhelmed? Here's Plan B</summary>
+        <ul>
+          <li>If Taormina feels like too much: Messina city is a very easy, relaxed half-day</li>
+          <li>Stay onboard entirely: ship is nearly empty during port days — pools + restaurants are peaceful</li>
+          <li>If Gala Night overwhelming: wear something smart and skip formal dining room — buffet has no dress code</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- DAY 5 — VALLETTA                        -->
+<!-- ════════════════════════════════════════ -->
+<section class="day-section" id="day5" style="--day-color:#7042b2;">
+  <button class="day-accordion-header" style="background:#7042b2" onclick="toggleDay('day5')">
+    🏰 Day 5 — Valletta, Malta
+    <span class="day-date">[Apr 29 · 8 AM–5 PM]</span>
+    <span class="day-temp">68°F</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="day-accordion-body">
+
+    <div class="iyrne-box">
+      <div class="iyrne-title">⚡ If You Read Nothing Else</div>
+      <ul>
+        <li>Barrakka Lift: €1, 23 seconds — toddler will love it!</li>
+        <li>Republic Street is flat + stroller-friendly — the main wander route</li>
+        <li>Cannon fire at 12 PM from Upper Barrakka (warn toddler — loud!)</li>
+      </ul>
+    </div>
+
+    <div class="priorities">
+      <span class="priority-badge" style="background:#7042b2">1. Try the Barrakka Lift (€1)</span>
+      <span class="priority-badge" style="background:#c59500">2. Pastizzi + Kinnie for snack</span>
+      <span class="priority-badge" style="background:#c63680">3. Book last theater show tonight</span>
+    </div>
+
+    <div class="weather-strip">
+      🌤️ Morning (8–11): 59–63°F 🧥 · ☀️ Afternoon (12–2): 63–68°F · Ship by 3 PM<br>
+      👗 Light jacket for morning (can remove by afternoon), comfy shoes (cobblestone). Warmer than Marseille — more pleasant!
+    </div>
+
+    <div class="stroller-alert">
+      🚼 <strong>Stroller Note:</strong> Most areas have rough stone — go slow. Republic Street is the best flat route. Barrakka Lift is stroller-accessible.
+    </div>
+
+    <div class="time-block morning">
+      <div class="time-block-header">☀️ Morning</div>
+      <div class="time-item"><span class="ti-time" style="color:#7042b2">8:00 AM</span><div>Breakfast onboard — pack toddler snacks<span class="ti-detail">Good night's rest → ready to go!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#7042b2">9:00 AM</span><div>🚖 Taxi or walk to Valletta old town<span class="ti-detail">Taxi: €5–8 from port (5 min). Walk: 15 min, slight uphill. Taxi recommended with toddler. No car seat law for taxis in Malta.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#7042b2">9:15 AM</span><div>🛗 Barrakka Lift — UP! €1 each, 23 seconds!<span class="ti-detail">Toddler will squeal with delight. Stroller fits in the lift car.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#7042b2">9:30 AM</span><div>🌿 Upper Barrakka Gardens — Grand Harbour view<span class="ti-detail">Flat grassy area for toddler running! Cannon fire at 12 PM and 4 PM daily (loud — warn toddler!).</span></div></div>
+    </div>
+
+    <div class="time-block afternoon">
+      <div class="time-block-header">🌤️ Afternoon</div>
+      <div class="time-item"><span class="ti-time" style="color:#7042b2">10:30 AM</span><div>🚶 Republic Street wander — main pedestrian street<span class="ti-detail">Flat, stroller-friendly, boutiques + cafes. Explore at your own pace!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#7042b2">11:30 AM</span><div>☕ Cafe + pastizzi (local pastry) + Kinnie (Maltese orange drink)<span class="ti-detail">Plenty of outdoor cafes on Republic St. Great toddler snack!</span></div></div>
+      <div class="time-item nap"><span class="ti-time" style="color:#7042b2">1:00 PM</span><div>😴 Nap — stroller walk back toward port<span class="ti-detail">3 hrs active (9–12) → nap! Stroll back slowly or taxi back with sleeping toddler.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#7042b2">2:00 PM</span><div>Back onboard — ship departs 5 PM, plenty of time<span class="ti-detail">Aquapark or Botanic Pool — few people onboard, pools are quiet!</span></div></div>
+    </div>
+
+    <div class="time-block evening">
+      <div class="time-block-header">🌙 Evening — At Sea toward Barcelona</div>
+      <div class="time-item"><span class="ti-time" style="color:#7042b2">7:30 PM</span><div>🎭 World Theatre Show — one of the last shows!<span class="ti-detail">7:30, 9:00, or 10:30 PM. Book via app night before. Don't miss it!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#7042b2">9:30 PM</span><div>Masters of the Sea Pub or Panorama Lounge<span class="ti-detail">Pub: Live guitarist, Deck 8 Promenade, no booking. Panorama Lounge: Big Band/Latin/Rock, aft Deck 6/7, comfortable seating.</span></div></div>
+    </div>
+
+    <div class="evening-box">
+      <div class="ev-title">👗 Evening Outfit</div>
+      <div class="ev-clothing">Smart casual — you're nearly home, enjoy a relaxed but nice evening. Dress/blouse for wife, chinos + smart shirt for Aniruth. Blazer optional. Comfortable shoes.</div>
+    </div>
+
+    <div class="backup-section">
+      <details>
+        <summary>💜 Feeling overwhelmed? Here's Plan B</summary>
+        <ul>
+          <li>Skip Barrakka Lift — just wander Republic Street and find a cafe (zero stress, beautiful architecture)</li>
+          <li>St. John's Co-Cathedral (stunning, free): stroller can enter, keep toddler quiet 20 min — worth it!</li>
+          <li>If second Gala Night: put on nicest outfits for a proper farewell dinner at specialty restaurant (book in advance)</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- DAY 6 — SEA DAY                         -->
+<!-- ════════════════════════════════════════ -->
+<section class="day-section" id="day6" style="--day-color:#0075a2;">
+  <button class="day-accordion-header" style="background:#0075a2" onclick="toggleDay('day6')">
+    🌊 Day 6 — Full Day at Sea
+    <span class="day-date">[Apr 30 · Sailing to Barcelona]</span>
+    <span class="day-temp">70°F</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="day-accordion-body">
+
+    <div class="iyrne-box">
+      <div class="iyrne-title">⚡ If You Read Nothing Else</div>
+      <ul>
+        <li>Best ship day! Aquapark + Doremiland + Mini Club LEGO all day</li>
+        <li>Pack suitcases — put outside cabin door by 11 PM (disembark tomorrow!)</li>
+        <li>Happy Dinner: kids served first at 5:30 PM, then staff entertains them — parents dine leisurely!</li>
+      </ul>
+    </div>
+
+    <div class="priorities">
+      <span class="priority-badge" style="background:#c0392b">1. Suitcases outside by 11 PM</span>
+      <span class="priority-badge" style="background:#0075a2">2. Register for Happy Dinner</span>
+      <span class="priority-badge" style="background:#c63680">3. Enjoy every minute — last day!</span>
+    </div>
+
+    <div class="weather-strip">
+      🌬️ Morning deck: 60–64°F (layer up) · ☀️ Afternoon: 65–70°F (Aquapark best time!) · 🌙 Evening: Ship indoor<br>
+      👗 Swimsuit + cover-up, warm layer between water slides, toddler: swimsuit + rash guard + hat, smart casual for farewell dinner, sunscreen!
+    </div>
+
+    <div class="time-block morning">
+      <div class="time-block-header">☀️ Morning</div>
+      <div class="time-item"><span class="ti-time" style="color:#0075a2">8:00 AM</span><div>Leisurely breakfast — no rush today!<span class="ti-detail">Sit-down buffet or main dining room.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0075a2">9:30 AM</span><div>🎠 Doremiland soft play — Mini Club LEGO!<span class="ti-detail">Deck 20, open from ~9 AM on sea days. 3.5-year-old qualifies for Mini Club LEGO (ages 3-11) — supervised play with LEGO activities, crafts, games. Baby Chicco Club also available. Parents: grab coffee at nearby cafe!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0075a2">10:30 AM</span><div>🌊 Aquapark water slides! Deck 19<span class="ti-detail">Multiple slides — some gentle enough for toddlers with parent. Splash pool area. Heated/comfortable water. Most exciting slot of the cruise!</span></div></div>
+    </div>
+
+    <div class="time-block afternoon">
+      <div class="time-block-header">🌤️ Afternoon</div>
+      <div class="time-item nap"><span class="ti-time" style="color:#0075a2">1:00 PM</span><div>😴 NAP — cabin or stroller on Deck 8 promenade<span class="ti-detail">3 hrs active (9:30–12:30) → perfect nap.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0075a2">1:30 PM</span><div>🧖 Parents' break while toddler naps!<span class="ti-detail">Zen Pool (adults only, heated, Deck 19) · MSC Spa (book in advance) · or quiet lunch. If toddler won't nap: Mini Club LEGO drop-off for 1.5 hrs of couple time!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0075a2">3:00 PM</span><div>🎨 Afternoon activity — check Daily Programme<span class="ti-detail">Trivia, dance class, craft activity, ping pong, pool deck party. Afternoon is when ship buzzes!</span></div></div>
+      <div class="time-item critical"><span class="ti-time" style="color:#0075a2">4:30 PM</span><div>🧳 Pack suitcases for disembarkation<span class="ti-detail">Leave out tomorrow's clothes + carry-on items. Suitcases outside cabin by 11 PM tonight!</span></div></div>
+    </div>
+
+    <div class="time-block evening">
+      <div class="time-block-header">🌙 Evening — Last Big Night!</div>
+      <div class="time-item"><span class="ti-time" style="color:#0075a2">5:30 PM</span><div>🍽️ Happy Dinner — kids served first with performers!<span class="ti-detail">Book at restaurant reception. Fun Time Dinners entertain kids, then staff picks them up. You and wife enjoy farewell dinner leisurely at 7 PM. 💛</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0075a2">7:00 PM</span><div>🥂 Farewell dinner — make it special!<span class="ti-detail">Best restaurant tonight. Get dressed up — you earned it!</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#0075a2">9:00 PM</span><div>🎭 World Theatre — Last Show!<span class="ti-detail">9:00 or 10:30 PM. Popular shows sell out fast. Late Night Party at Luna Park Arena 10:30 PM+ (Glow/Disco). Or Panorama Lounge for calmer farewell.</span></div></div>
+    </div>
+
+    <div class="evening-box">
+      <div class="ev-title">👗 Last Evening Outfit</div>
+      <div class="ev-clothing">Make it your best! Dress or smart jumpsuit for wife, suit/blazer for Aniruth. Comfortable heels or smart flats. Enjoy every minute — you earned it!</div>
+    </div>
+
+    <div class="backup-section">
+      <details>
+        <summary>💜 Feeling overwhelmed? Here's Plan B</summary>
+        <ul>
+          <li>Botanic Pool (heated indoor) great alternative to outdoor Aquapark if weather is cloudy</li>
+          <li>Specialty dining requires advance booking — if not booked, buffet dinner is fine (no dress code)</li>
+          <li>Too tired for late night? In bed by 10 PM after theater is completely valid — big disembark day tomorrow!</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- DAY 7 — DISEMBARKATION                  -->
+<!-- ════════════════════════════════════════ -->
+<section class="day-section" id="day7" style="--day-color:#555;">
+  <button class="day-accordion-header" style="background:#555" onclick="toggleDay('day7')">
+    🏠 Day 7 — Barcelona: Disembarkation
+    <span class="day-date">[May 1 · Arrive 8 AM]</span>
+    <span class="day-temp">52°F</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="day-accordion-body">
+
+    <div class="iyrne-box">
+      <div class="iyrne-title">⚡ If You Read Nothing Else</div>
+      <ul>
+        <li>Ship arrives 8 AM Barcelona — disembark by assigned time slot</li>
+        <li>Suitcases should already be outside your door (from last night by 11 PM)</li>
+        <li>Collect luggage in terminal, grab taxi home. You did it!</li>
+      </ul>
+    </div>
+
+    <div class="priorities">
+      <span class="priority-badge" style="background:#555">1. Breakfast early (buffet may close early)</span>
+      <span class="priority-badge" style="background:#1a6fa8">2. Carry-on has passports + essentials</span>
+      <span class="priority-badge" style="background:#2e7d32">3. Check cabin for forgotten items</span>
+    </div>
+
+    <div class="weather-strip">
+      🌅 Morning: 50–52°F (jacket for disembarking!)<br>
+      👗 Comfortable travel clothes. Jacket for morning port area. Everything else in your suitcases.
+    </div>
+
+    <div class="time-block morning">
+      <div class="time-block-header">☀️ Morning — Going Home</div>
+      <div class="time-item"><span class="ti-time" style="color:#555">7:00 AM</span><div>Early breakfast — buffet may close early on disembark day<span class="ti-detail">Pack toddler snacks for the trip home</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#555">8:00 AM</span><div>Ship docks in Barcelona<span class="ti-detail">Wait for your assigned deck/color disembark group. Listen to announcements.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#555">9:00 AM</span><div>Disembark + collect luggage in terminal<span class="ti-detail">Check cabin one final time for forgotten items! Passports in carry-on.</span></div></div>
+      <div class="time-item"><span class="ti-time" style="color:#555">9:30 AM</span><div>🚖 Taxi to airport/hotel (~€15–25)<span class="ti-detail">You made it! What an amazing trip. 💛</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<!-- PACKING GUIDE                            -->
+<!-- ════════════════════════════════════════ -->
+<div class="ref-accordion" id="packing-section">
+  <button class="ref-accordion-header" onclick="toggleRef('packing-section')">
+    🎒 Packing Guide
+    <span class="arrow">▼</span>
+  </button>
+  <div class="ref-accordion-body">
+
+    <div class="alert yellow" style="margin-bottom:14px;"><span class="alert-icon">🌡️</span><div><strong>Temperature range:</strong> 47°F (cold Marseille morning) to 68°F (warm Naples afternoon). Layering is key — plan layers, not bulk.</div></div>
+
+    <div class="pack-grid">
+      <div class="pack-card">
+        <h4 style="color:#1a6fa8;">🧥 Jackets + Outerwear</h4>
+        <ul>
+          <li><strong>Light jacket x 2</strong> (one each) — for ALL mornings + evenings</li>
+          <li>Packable wind/rain jacket — good backup</li>
+          <li><strong>Smart blazer x 1</strong> (wife: smart jacket/cardigan) — for 2 Gala Nights</li>
+          <li>Warm scarf — Marseille morning is 47°F!</li>
+          <li>Light cardigan x 2 — ship theater AC is cold!</li>
+        </ul>
+      </div>
+      <div class="pack-card">
+        <h4 style="color:#c63680;">👗 Evenings + Dining</h4>
+        <ul>
+          <li><strong>2 Gala Night outfits:</strong> cocktail dress or smart trousers + blouse (wife) · dark suit/trousers + blazer (Aniruth)</li>
+          <li>5 smart-casual evening outfits</li>
+          <li>Dress shoes or smart sandals</li>
+          <li><strong>White outfit</strong> — for potential White Party!</li>
+          <li>Comfortable closed-toe shoes for dining rooms</li>
+        </ul>
+      </div>
+      <div class="pack-card">
+        <h4 style="color:#0f8a78;">🩱 Daywear + Shore</h4>
+        <ul>
+          <li>Comfortable walking shoes x 2 (rotate daily)</li>
+          <li>Jeans or smart casual trousers x 3</li>
+          <li>Long-sleeve tops x 4</li>
+          <li>Short-sleeve tops x 3 (warmer afternoons)</li>
+          <li>Sundress or casual dress (wife) — layer over it</li>
+          <li>Small daypack for shore excursions</li>
+        </ul>
+      </div>
+      <div class="pack-card">
+        <h4 style="color:#c59500;">🏊 Pool + Aquapark</h4>
+        <ul>
+          <li>Swimsuits x 2 each (one drying, one wearing)</li>
+          <li>Cover-up / beach dress</li>
+          <li>Flip flops / pool sandals</li>
+          <li>High-SPF sunscreen (Mediterranean sun is strong!)</li>
+          <li>Beach bag / waterproof pouch for phone</li>
+        </ul>
+      </div>
+      <div class="pack-card">
+        <h4 style="color:#7042b2;">👶 Toddler Essentials</h4>
+        <ul>
+          <li>Toddler swimsuit x 2 + rash guard + swim hat</li>
+          <li>Warm fleece + baby jacket x 2</li>
+          <li>Toddler walking shoes + sandals</li>
+          <li>Compact stroller (essential every day!)</li>
+          <li>Snacks x many (fruit pouches, crackers, raisins)</li>
+          <li>Toddler sunscreen SPF50+</li>
+          <li>Travel sound machine for naps</li>
+          <li>Comfort toy / blanket for cabin nap</li>
+          <li>Baby carrier (backup — for Taormina hills!)</li>
+          <li>Change of clothes x 5 (spills happen!)</li>
+        </ul>
+      </div>
+      <div class="pack-card" style="border: 2px solid #2e7d32;">
+        <h4 style="color:#2e7d32;">🚫 Don't Pack (Ship Provides FREE!)</h4>
+        <ul>
+          <li><strong>Crib/travel cot</strong> — Chicco partnership, request at check-in</li>
+          <li><strong>Bottle warmer</strong> — free at reception</li>
+          <li><strong>Backup stroller</strong> — Chicco strollers available if yours breaks</li>
+          <li><strong>High chairs</strong> — in all restaurants</li>
+          <li><strong>Baby shampoo/wash</strong> — Chicco products in Baby Club</li>
+        </ul>
+      </div>
+      <div class="pack-card">
+        <h4 style="color:#e07b1a;">💊 Health + Meds</h4>
+        <ul>
+          <li>Seasickness bands/tablets</li>
+          <li>Toddler pain reliever (Tylenol/ibuprofen)</li>
+          <li>Allergy medication</li>
+          <li>After-sun lotion</li>
+          <li>Small first aid kit</li>
+          <li>Prescription medication (carry in original packaging)</li>
+          <li>Travel insurance docs — printed + digital</li>
+        </ul>
+      </div>
+      <div class="pack-card">
+        <h4 style="color:#0075a2;">📱 Tech + Documents</h4>
+        <ul>
+          <li>EU power adapters (Type C/F) x 2</li>
+          <li>Phone + chargers + portable battery bank</li>
+          <li>MSC for Me app (pre-download!)</li>
+          <li>Passports (all 3) + copies saved to phone</li>
+          <li>Cruise booking confirmation — screenshot</li>
+          <li>Travel insurance card (physical + digital)</li>
+          <li>Camera or GoPro for Aquapark!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- QUICK REFERENCE                          -->
+<!-- ════════════════════════════════════════ -->
+<div class="ref-accordion" id="quickref-section">
+  <button class="ref-accordion-header" onclick="toggleRef('quickref-section')">
+    📊 Quick Reference — All Ports at a Glance
+    <span class="arrow">▼</span>
+  </button>
+  <div class="ref-accordion-body">
+
+    <div class="section-header">🗺️ Port Summary</div>
+    <table class="quick-table">
+      <thead><tr><th>Port</th><th>Temps</th><th>Transport</th><th>Stroller</th><th>Toddler Highlight</th><th>Back By</th></tr></thead>
+      <tbody>
+        <tr><td><span class="dot" style="background:#1a6fa8"></span><strong>Barcelona</strong></td><td>50–52 / 62–66 / 52–55°F</td><td>Taxi €15–25</td><td>✅ Flat</td><td>Sail-away + palm show</td><td>N/A</td></tr>
+        <tr><td><span class="dot" style="background:#e07b1a"></span><strong>Marseille</strong></td><td>47–52🧥 / 60–65 / 55°F</td><td>Taxi €12–18 (10 min)</td><td>✅ Flat</td><td>Carousel + Old Port</td><td>5:00 PM</td></tr>
+        <tr><td><span class="dot" style="background:#0f8a78"></span><strong>Genoa</strong></td><td>50–54🧥 / 59–64 / N/A</td><td>10 min walk!</td><td>✅ Flat</td><td>Aquarium (under 3 FREE)</td><td>3:30 PM</td></tr>
+        <tr><td><span class="dot" style="background:#c59500"></span><strong>Naples</strong></td><td>Ship / 63–68 / 58–62°F</td><td>Taxi €10–15 (5 min)</td><td>⚠️ Uneven</td><td>Gelato + funicular</td><td>7:30 PM</td></tr>
+        <tr><td><span class="dot" style="background:#c63680"></span><strong>Taormina/Messina</strong></td><td>53–58🧥 / 63–68 / N/A</td><td>Messina: walk! Taormina: €35+ taxi</td><td>⚠️ Hills!</td><td>Clock tower / Greek Theatre</td><td>5:00 PM</td></tr>
+        <tr><td><span class="dot" style="background:#7042b2"></span><strong>Valletta</strong></td><td>59–63🧥 / 63–68 / N/A</td><td>Taxi €5–8 or walk</td><td>⚠️ Cobblestone</td><td>Barrakka Lift (€1!)</td><td>4:00 PM</td></tr>
+        <tr><td><span class="dot" style="background:#0075a2"></span><strong>At Sea</strong></td><td>60–64 / 65–70 / Ship</td><td>All onboard!</td><td>✅ Decks</td><td>Aquapark all day!</td><td>N/A</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-header">🎭 Evening Entertainment</div>
+    <table class="quick-table">
+      <thead><tr><th>Night</th><th>Main Option</th><th>Time</th><th>Booking</th><th>Cost</th><th>Dress</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Night 1</strong> (Apr 24)</td><td>Palm Tree Show + Sail-Away</td><td>6:00 + 8:00 PM</td><td>No booking</td><td>FREE</td><td>Smart casual</td></tr>
+        <tr><td><strong>Night 2</strong> (Apr 25)</td><td>World Theatre Show</td><td>7:30/9:00/10:30</td><td>App day before</td><td>FREE</td><td>Smart casual / Gala</td></tr>
+        <tr><td><strong>Night 3</strong> (Apr 26)</td><td>World Theatre Show</td><td>7:30/9:00/10:30</td><td>App day before</td><td>FREE</td><td>Smart casual / Gala</td></tr>
+        <tr><td><strong>Night 4</strong> (Apr 27)</td><td>Panorama Lounge Show</td><td>8:00/9:30 PM</td><td>No booking</td><td>FREE</td><td>Smart casual</td></tr>
+        <tr><td><strong>Night 5</strong> (Apr 28)</td><td>Themed Party + Theatre</td><td>Party 10:30+</td><td>No booking</td><td>FREE</td><td>Themed / Gala</td></tr>
+        <tr><td><strong>Night 6</strong> (Apr 29)</td><td>Theatre + Masters Pub</td><td>7:30/9:00/10:30</td><td>App day before</td><td>FREE</td><td>Smart casual</td></tr>
+        <tr><td><strong>Night 7</strong> (Apr 30)</td><td>Farewell Show + Party!</td><td>9:00/10:30</td><td>App day before</td><td>FREE</td><td>Best outfit!</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-header">🧥 Clothing by Temperature</div>
+    <table class="quick-table">
+      <thead><tr><th>Temp</th><th>Jacket?</th><th>Outfit</th><th>When</th></tr></thead>
+      <tbody>
+        <tr style="background:#fce4ec;"><td><strong>47–52°F</strong></td><td>🧥🧥 YES</td><td>Jacket + scarf + warm layer + closed shoes</td><td>Marseille morning (coldest)</td></tr>
+        <tr style="background:#fff3cd;"><td><strong>52–58°F</strong></td><td>🧥 YES</td><td>Light jacket or warm cardigan + long pants</td><td>Mornings: Genoa, Taormina, Barcelona</td></tr>
+        <tr style="background:#fff9c4;"><td><strong>58–63°F</strong></td><td>🧥 Light</td><td>Light jacket/blazer — can remove by midday</td><td>Valletta AM, Naples eve, deck evenings</td></tr>
+        <tr style="background:#e8f5e9;"><td><strong>63–68°F</strong></td><td>Optional</td><td>Light layer enough — might not need jacket in sun</td><td>Afternoons: Naples, Taormina, Valletta</td></tr>
+        <tr style="background:#e3f2fd;"><td><strong>Ship</strong></td><td>Cardigan!</td><td>Smart casual + cardigan (theater + restaurants AC is cold!)</td><td>Every evening onboard</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-header">👶 Kids Services</div>
+    <table class="quick-table">
+      <thead><tr><th>Service</th><th>Ages</th><th>Hours</th><th>Cost</th><th>How to Book</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Mini Club LEGO</strong></td><td>3–11</td><td>9 AM–11 PM (sea days)</td><td>FREE</td><td>Register at Doremiland, Deck 20</td></tr>
+        <tr><td><strong>Baby Chicco Club</strong></td><td>0–2</td><td>Set sessions, max 15</td><td>FREE (parent stays)</td><td>Register at Doremiland</td></tr>
+        <tr><td><strong>Happy Dinner</strong></td><td>3–11</td><td>5:30–6:00 PM</td><td>FREE port days / small charge sea days</td><td>Restaurant reception</td></tr>
+        <tr><td><strong>Fun Time Dinner</strong></td><td>All</td><td>During family dinner</td><td>FREE</td><td>Automatic</td></tr>
+        <tr><td><strong>Chicco Baby Gear</strong></td><td>All</td><td>Anytime</td><td>FREE</td><td>Reception or app</td></tr>
+        <tr><td><strong>In-Cabin Babysitting</strong></td><td>All</td><td>Evenings</td><td>~€25–30/session</td><td>Reception</td></tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+</main>
+
+<script>
+// 1. Accordion toggle for day sections
+function toggleDay(dayId) {
+  const section = document.getElementById(dayId);
+  const body = section.querySelector('.day-accordion-body');
+  const header = section.querySelector('.day-accordion-header');
+  const arrow = header.querySelector('.arrow');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  header.classList.toggle('open');
+  if (arrow) arrow.textContent = isOpen ? '▼' : '▲';
+}
+
+// 2. Accordion toggle for reference sections
+function toggleRef(sectionId) {
+  const section = document.getElementById(sectionId);
+  const body = section.querySelector('.ref-accordion-body');
+  const header = section.querySelector('.ref-accordion-header');
+  const arrow = header.querySelector('.arrow');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  header.classList.toggle('open');
+  if (arrow) arrow.textContent = isOpen ? '▼' : '▲';
+}
+
+// 3. Timeline click → smooth scroll
+document.querySelectorAll('.tl-block').forEach(function(block) {
+  block.addEventListener('click', function(e) {
+    e.preventDefault();
+    var dayId = block.dataset.day;
+    var target = document.getElementById(dayId);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Auto-open if closed
+      var body = target.querySelector('.day-accordion-body');
+      if (body && !body.classList.contains('open')) {
+        toggleDay(dayId);
+      }
+    }
+  });
+});
+
+// 4. Decision tree toggle
+function showBranch(dayId, branch) {
+  var section = document.getElementById(dayId + '-decision');
+  if (!section) section = document.getElementById(dayId);
+  // Hide all dt-content
+  section.querySelectorAll('.dt-content').forEach(function(el) { el.style.display = 'none'; });
+  // Show selected
+  var target = document.getElementById(dayId + '-' + branch);
+  if (target) target.style.display = 'block';
+  // Update buttons
+  section.querySelectorAll('.dt-branch-btn').forEach(function(btn) { btn.classList.remove('active'); });
+  event.target.closest('.dt-branch-btn').classList.add('active');
+}
+
+// 5. Intersection Observer for sticky day pill + timeline highlight
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      var dayId = entry.target.id;
+      // Update pill
+      var pill = document.getElementById('dayPill');
+      var header = entry.target.querySelector('.day-accordion-header');
+      if (header) {
+        var text = header.textContent.trim().replace(/[▼▲]/g, '').trim();
+        // Get just the day label
+        var match = text.match(/(Day \d.*?)(?:\[|$)/);
+        pill.textContent = match ? match[1].trim() : text.substring(0, 35);
+        pill.classList.add('visible');
+      }
+      // Update timeline
+      document.querySelectorAll('.tl-block').forEach(function(b) { b.classList.remove('active'); });
+      var activeBlock = document.querySelector('.tl-block[data-day="' + dayId + '"]');
+      if (activeBlock) activeBlock.classList.add('active');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '-10% 0px -80% 0px' });
+
+document.querySelectorAll('.day-section').forEach(function(section) {
+  observer.observe(section);
+});
+
+// Hide pill when scrolled to top
+window.addEventListener('scroll', function() {
+  if (window.scrollY < 300) {
+    document.getElementById('dayPill').classList.remove('visible');
+  }
+});
+
+// 6. Checkbox persistence
+document.querySelectorAll('.check-item input[type="checkbox"]').forEach(function(cb) {
+  var key = 'msc-' + cb.id;
+  cb.checked = localStorage.getItem(key) === 'true';
+  if (cb.checked) cb.closest('.check-item').classList.add('checked');
+  cb.addEventListener('change', function() {
+    localStorage.setItem(key, cb.checked);
+    cb.closest('.check-item').classList.toggle('checked', cb.checked);
+  });
+});
+
+// 7. Expand/Collapse All
+function expandAll() {
+  document.querySelectorAll('.day-accordion-body').forEach(function(b) {
+    b.classList.add('open');
+    var header = b.previousElementSibling;
+    if (header) { header.classList.add('open'); var a = header.querySelector('.arrow'); if (a) a.textContent = '▲'; }
+  });
+  document.querySelectorAll('.ref-accordion-body').forEach(function(b) {
+    b.classList.add('open');
+    var header = b.previousElementSibling;
+    if (header) { header.classList.add('open'); var a = header.querySelector('.arrow'); if (a) a.textContent = '▲'; }
+  });
+}
+function collapseAll() {
+  document.querySelectorAll('.day-accordion-body').forEach(function(b) {
+    b.classList.remove('open');
+    var header = b.previousElementSibling;
+    if (header) { header.classList.remove('open'); var a = header.querySelector('.arrow'); if (a) a.textContent = '▼'; }
+  });
+  document.querySelectorAll('.ref-accordion-body').forEach(function(b) {
+    b.classList.remove('open');
+    var header = b.previousElementSibling;
+    if (header) { header.classList.remove('open'); var a = header.querySelector('.arrow'); if (a) a.textContent = '▼'; }
+  });
+}
+
+// 8. Print handler
+window.addEventListener('beforeprint', expandAll);
+
+// 9. Open Day 0 by default on load
+document.addEventListener('DOMContentLoaded', function() {
+  toggleDay('day0');
+});
+</script>
+</body>
+</html>
